@@ -24,6 +24,21 @@ let _mcpStatus = { active: false, port: 4456, error: 'Initializing...' };
 let _logHeartbeatTimer: any = null;
 
 /**
+ * 驗證並解析腳本檔名，防止路徑遍歷攻擊（禁止逃離 extensions 目錄）
+ */
+function resolveSafeScriptPath(extDir: string, fileName: string): string | null {
+    if (typeof fileName !== 'string' || !fileName.trim()) return null;
+    const path = require('path');
+    if (fileName !== path.basename(fileName) || fileName.includes('..') || /[\\/]/.test(fileName)) {
+        return null;
+    }
+    const baseDir = path.resolve(extDir);
+    const resolved = path.resolve(baseDir, fileName);
+    if (!resolved.startsWith(baseDir + path.sep)) return null;
+    return resolved;
+}
+
+/**
  * mcp-inspector-bridge: 主进程入口
  */
 module.exports = {
@@ -228,8 +243,12 @@ module.exports = {
             const fs = require('fs');
             const path = require('path');
             const extDir = path.join(Editor.Project.path || __dirname, 'extensions');
+            const filePath = resolveSafeScriptPath(extDir, args?.fileName);
+            if (!filePath) {
+                if (event.reply) event.reply(null, { success: false, error: '非法的腳本檔名' });
+                return;
+            }
             if (!fs.existsSync(extDir)) fs.mkdirSync(extDir, { recursive: true });
-            const filePath = path.join(extDir, args.fileName);
             fs.writeFileSync(filePath, args.content, 'utf-8');
 
             const profile = Editor.Profile.load('profile://project/mcp-scripts.json', 'mcp-inspector-bridge');
@@ -262,7 +281,11 @@ module.exports = {
             const fs = require('fs');
             const path = require('path');
             const extDir = path.join(Editor.Project.path || __dirname, 'extensions');
-            const filePath = path.join(extDir, args.fileName);
+            const filePath = resolveSafeScriptPath(extDir, args?.fileName);
+            if (!filePath) {
+                if (event.reply) event.reply(null, { success: false, error: '非法的腳本檔名' });
+                return;
+            }
             try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (e) {}
 
             const profile = Editor.Profile.load('profile://project/mcp-scripts.json', 'mcp-inspector-bridge');
@@ -292,7 +315,11 @@ module.exports = {
             const fs = require('fs');
             const path = require('path');
             const extDir = path.join(Editor.Project.path || __dirname, 'extensions');
-            const filePath = path.join(extDir, args.fileName);
+            const filePath = resolveSafeScriptPath(extDir, args?.fileName);
+            if (!filePath) {
+                if (event.reply) event.reply(null, { error: '非法的腳本檔名' });
+                return;
+            }
             try {
                 const content = fs.readFileSync(filePath, 'utf-8');
                 if (event.reply) event.reply(null, { content });

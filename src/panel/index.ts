@@ -1075,13 +1075,14 @@ mcp.log('脚本已加载');
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
             try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            const uuidJson = JSON.stringify(String(args?.uuid ?? ''));
             const code = `
                 (function(){
                     try {
                         if(!window.__mcpCrawler) return JSON.stringify({ error: 'Crawler not injected' });
-                        var n = window.__mcpCrawler.findNodeByUuid('${args.uuid}');
+                        var n = window.__mcpCrawler.findNodeByUuid(${uuidJson});
                         if(!n) return JSON.stringify({ error: 'NODE_NOT_FOUND', msg: 'Node destroyed or not found' });
-                        return JSON.stringify(window.__mcpCrawler.getNodeDetail('${args.uuid}'));
+                        return JSON.stringify(window.__mcpCrawler.getNodeDetail(${uuidJson}));
                     } catch(e) { return JSON.stringify({ error: 'EXECUTION_FAILED', msg: e.message }); }
                 })();
             `;
@@ -1092,13 +1093,17 @@ mcp.log('脚本已加载');
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
             try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            const uuidJson = JSON.stringify(String(args?.uuid ?? ''));
+            const compNameJson = JSON.stringify(String(args?.compName || 'null'));
+            const propKeyJson = JSON.stringify(String(args?.propKey ?? ''));
+            const compIndexNum = Number.isFinite(Number(args?.compIndex)) ? Number(args?.compIndex) : -1;
             const code = `
                 (function(){
                     try {
                         if(!window.__mcpCrawler) return JSON.stringify({ error: 'Crawler not injected' });
-                        var n = window.__mcpCrawler.findNodeByUuid('${args.uuid}');
+                        var n = window.__mcpCrawler.findNodeByUuid(${uuidJson});
                         if(!n) return JSON.stringify({ error: 'NODE_NOT_FOUND', msg: 'Node destroyed or not found' });
-                        var ok = window.__mcpCrawler.updateNodeProperty('${args.uuid}', '${args.compName || "null"}', '${args.propKey}', ${JSON.stringify(args.value)}, ${args.compIndex ?? -1});
+                        var ok = window.__mcpCrawler.updateNodeProperty(${uuidJson}, ${compNameJson}, ${propKeyJson}, ${JSON.stringify(args?.value)}, ${compIndexNum});
                         return JSON.stringify({ success: ok });
                     } catch(e) { return JSON.stringify({ error: 'EXECUTION_FAILED', msg: e.message }); }
                 })();
@@ -1176,16 +1181,17 @@ mcp.log('脚本已加载');
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
             try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
             
-            const tailCount = Math.min(args?.tail || 50, 100);
-            const filterLevel = args?.level || 'all';
+            const tailCount = Math.min(Math.max(1, Number(args?.tail) || 50), 100);
+            const filterLevelJson = JSON.stringify(String(args?.level || 'all'));
 
             const code = `
                 (function(){
                     try {
                         if(!window.__mcpRuntimeLogs) return JSON.stringify({ error: 'Logs not intercepted' });
                         var list = window.__mcpRuntimeLogs;
-                        if ('${filterLevel}' !== 'all') {
-                            list = list.filter(l => l.type === '${filterLevel}');
+                        var filterLevel = ${filterLevelJson};
+                        if (filterLevel !== 'all') {
+                            list = list.filter(l => l.type === filterLevel);
                         }
                         return JSON.stringify(list.slice(-${tailCount}));
                     } catch(e) { return JSON.stringify({ error: e.message }); }
@@ -1221,7 +1227,7 @@ mcp.log('脚本已加载');
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
             try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
 
-            const limit = args?.limit || 600;
+            const limit = Math.max(1, Number(args?.limit) || 600);
             const code = `
                 (function(){
                     try {
@@ -1312,7 +1318,11 @@ mcp.log('脚本已加载');
             if (typeof Editor !== 'undefined') {
                 Editor.Ipc.sendToMain('mcp-inspector-bridge:script-save-file',
                     { fileName: fn, content: args.code },
-                    () => {
+                    (_err: any, saveRes: any) => {
+                        if (saveRes && saveRes.success === false) {
+                            if (event.reply) event.reply(null, saveRes);
+                            return;
+                        }
                         const result = _scriptSystem ? _scriptSystem.loadScript(fn, args.code) : { success: false, error: '脚本系统未初始化' };
                         if (event.reply) event.reply(null, {
                             success: result.success,

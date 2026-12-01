@@ -106,7 +106,12 @@ export function startMcpRouter(onStatusChange: (status: any) => void): { close: 
 
     const tryListen = () => {
         try {
-            _wss = new WebSocket.Server({ port: _port });
+            _wss = new WebSocket.Server({
+                host: '127.0.0.1',
+                port: _port,
+                // 拒絕帶有 Origin 標頭的連線，防止瀏覽器網頁跨站 WebSocket 劫持 (CSWSH)
+                verifyClient: (info: any) => !info.origin && !(info.req && info.req.headers && info.req.headers.origin)
+            });
             
             _wss.on('error', (e: any) => {
                 if (e.code === 'EADDRINUSE') {

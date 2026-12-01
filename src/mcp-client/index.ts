@@ -34,7 +34,7 @@ export async function scanActiveInstances(startPort = 4456, endPort = 4556): Pro
     for (let p = startPort; p <= endPort; p++) {
         promises.push(new Promise((resolve) => {
             let isDone = false;
-            const ws = new WebSocket(`ws://localhost:${p}`);
+            const ws = new WebSocket(`ws://127.0.0.1:${p}`);
             const timer = setTimeout(() => {
                 if (!isDone) { isDone = true; try { ws.close(); } catch(e){} resolve(null); }
             }, 600);
@@ -81,7 +81,7 @@ async function sendRpcToCocos(methodName: string, args: any = {}): Promise<any> 
     return new Promise((resolve, reject) => {
         let isDone = false;
         const reqId = Date.now().toString();
-        const ws = new WebSocket(`ws://localhost:${targetPort}`);
+        const ws = new WebSocket(`ws://127.0.0.1:${targetPort}`);
 
         const timeout = setTimeout(() => {
             if (!isDone) {

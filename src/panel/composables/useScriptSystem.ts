@@ -104,29 +104,34 @@ export function useScriptSystem(
             api.input = {
                 click(x: number, y: number) {
                     if (!wv) return;
-                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput({inputType:'click',x:${x},y:${y}});})();`;
+                    const payload = JSON.stringify({ inputType: 'click', x: Number(x), y: Number(y) });
+                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput(${payload});})();`;
                     wv.executeJavaScript(code).catch(() => {});
                 },
                 doubleClick(x: number, y: number) {
                     if (!wv) return;
-                    const code = `(function(){if(window.__mcpCrawler){window.__mcpCrawler.simulateInput({inputType:'click',x:${x},y:${y}});setTimeout(function(){window.__mcpCrawler.simulateInput({inputType:'click',x:${x},y:${y}});},100);}})();`;
+                    const payload = JSON.stringify({ inputType: 'click', x: Number(x), y: Number(y) });
+                    const code = `(function(){if(window.__mcpCrawler){window.__mcpCrawler.simulateInput(${payload});setTimeout(function(){window.__mcpCrawler.simulateInput(${payload});},100);}})();`;
                     wv.executeJavaScript(code).catch(() => {});
                 },
                 longPress(x: number, y: number, duration: number = 500) {
                     if (!wv) return;
-                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput({inputType:'long_press',x:${x},y:${y},duration:${duration}});})();`;
+                    const payload = JSON.stringify({ inputType: 'long_press', x: Number(x), y: Number(y), duration: Number(duration) });
+                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput(${payload});})();`;
                     wv.executeJavaScript(code).catch(() => {});
                 },
                 swipe(x1: number, y1: number, x2: number, y2: number) {
                     if (!wv) return;
-                    const dx = x2 - x1;
-                    const dy = y2 - y1;
-                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput({inputType:'swipe',x:${x1},y:${y1},swipeDeltaX:${dx},swipeDeltaY:${dy}});})();`;
+                    const dx = Number(x2) - Number(x1);
+                    const dy = Number(y2) - Number(y1);
+                    const payload = JSON.stringify({ inputType: 'swipe', x: Number(x1), y: Number(y1), swipeDeltaX: dx, swipeDeltaY: dy });
+                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput(${payload});})();`;
                     wv.executeJavaScript(code).catch(() => {});
                 },
                 clickNode(uuid: string) {
                     if (!wv) return;
-                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput({inputType:'click',uuid:'${uuid}'});})();`;
+                    const payload = JSON.stringify({ inputType: 'click', uuid: String(uuid) });
+                    const code = `(function(){if(window.__mcpCrawler)window.__mcpCrawler.simulateInput(${payload});})();`;
                     wv.executeJavaScript(code).catch(() => {});
                 },
             };
