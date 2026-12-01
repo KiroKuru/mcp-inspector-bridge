@@ -153,11 +153,18 @@ export const NodeTree = {
 
                 if (shouldPush) {
                     list.push({
-                        ...node,
+                        id: node.id,
+                        name: node.name,
+                        active: node.active,
+                        activeInHierarchy: node.activeInHierarchy,
+                        isScene: node.isScene,
+                        isPrefab: node.isPrefab,
+                        prefabRoot: node.prefabRoot,
+                        prefabDepth: node.prefabDepth,
                         depth,
                         expanded: isSearching && hasMatchedDescendant ? true : !!expandedState.value[node.id],
                         hasChildren,
-                        componentsCount: node.components ? node.components.length : 0,
+                        componentsCount: typeof node.components === 'number' ? node.components : (Array.isArray(node.components) ? node.components.length : 0),
                         matchedComponent,
                         isMatch: isSearching ? matches : undefined,
                         ancestorIds: currentPath

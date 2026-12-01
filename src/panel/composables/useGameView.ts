@@ -1,4 +1,5 @@
 const { ref, watch } = require('vue');
+const { getWebContentsIdCompat } = require('../store');
 declare const Editor: any;
 
 export function useGameView(
@@ -526,7 +527,7 @@ export function useGameView(
             const wv: any = gameView.value;
             if (!wv) return;
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) return;
-            try { wv.getWebContentsId(); } catch(e) { return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { return; }
             try {
                     const code = `
                         (function(){

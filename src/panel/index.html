@@ -1494,16 +1494,16 @@
                     <div style="display: flex; gap: 15px;">
                         <span
                             style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #4CAF50;">帧率:
-                            {{ globalState.profiler?.tick?.fps }}</span>
+                            {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.fps }}</span>
                         <span
                             style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #FF9800;">绘制调用:
-                            {{ globalState.profiler?.tick?.drawCall }}</span>
+                            {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.drawCall }}</span>
                         <span
                             style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #2196F3;">渲染耗时:
-                            {{ globalState.profiler?.tick?.renderTime?.toFixed(2) }} ms</span>
+                            {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.renderTime !== undefined ? globalState.profiler.tick.renderTime.toFixed(2) : '' }} ms</span>
                         <span
                             style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #9C27B0;">逻辑耗时:
-                            {{ globalState.profiler?.tick?.logicTime?.toFixed(2) }} ms</span>
+                            {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.logicTime !== undefined ? globalState.profiler.tick.logicTime.toFixed(2) : '' }} ms</span>
                     </div>
                 </div>
 
@@ -1563,7 +1563,7 @@
                         <div
                             style="background: #2a2a2a; padding: 6px 10px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 1px); border-bottom: 1px solid #444; color: #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
                             <span>资源内存排行</span>
-                            <span v-if="globalState.profiler?.memoryStats?.totalMemory !== undefined"
+                            <span v-if="globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.totalMemory !== undefined"
                                 style="color: #e57373;">
                                 总计: {{ formatBytes(globalState.profiler.memoryStats.totalMemory) }}
                             </span>
@@ -1582,7 +1582,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(res, idx) in globalState.profiler?.memoryStats?.allResources?.slice(0, 100) || []"
+                                    <tr v-for="(res, idx) in (globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.allResources) ? globalState.profiler.memoryStats.allResources.slice(0, 100) : []"
                                         :key="res.id || idx" style="border-bottom: 1px solid #2a2a2a;">
                                         <td style="padding: 4px 6px; word-break: break-all; max-width: 150px; display: flex; align-items: center; justify-content: space-between;"
                                             :title="res.name">
@@ -1596,7 +1596,7 @@
                                         <td style="padding: 4px 6px; color: #e57373;">{{ formatBytes(res.memory) }}</td>
                                         <td style="padding: 4px 6px; color: #aaa;">{{ res.refCount }}</td>
                                     </tr>
-                                    <tr v-if="!globalState.profiler?.memoryStats?.allResources">
+                                    <tr v-if="!(globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.allResources)">
                                         <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
                                             等待探针传输数据...</td>
                                     </tr>
@@ -1614,7 +1614,7 @@
                             已激活 Bundle 层级排行
                         </div>
                         <div style="flex: 1; overflow-y: auto; overflow-x: hidden; padding: 5px;">
-                            <div v-for="(bundle, bIndex) in globalState.profiler?.memoryStats?.bundles || []"
+                            <div v-for="(bundle, bIndex) in (globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.bundles) || []"
                                 :key="bundle.name" style="margin-bottom: 5px;">
                                 <div style="display: flex; align-items: center; flex-wrap: wrap; row-gap: 2px; background: #333; padding: 4px 8px; border-radius: 3px; cursor: pointer; user-select: none;"
                                     @click="globalState.profiler.expandedBundles[bundle.name] = !globalState.profiler.expandedBundles[bundle.name]">
@@ -1664,7 +1664,7 @@
                                     </table>
                                 </div>
                             </div>
-                            <div v-if="!globalState.profiler?.memoryStats?.bundles"
+                            <div v-if="!(globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.bundles)"
                                 style="text-align: center; padding: 20px; color: #666; font-size: calc(var(--base-font-size, 13px) - 1px);">
                                 等待探针传输数据...
                             </div>

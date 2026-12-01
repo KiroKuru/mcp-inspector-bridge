@@ -80,29 +80,29 @@ export const ShaderTextureDetail = defineComponent({
             <div class="detail-summary">
                 <div class="summary-item">
                     <span class="summary-label">着色器数量</span>
-                    <span class="summary-value">{{ details?.shaderCount || 0 }}</span>
+                    <span class="summary-value">{{ (details && details.shaderCount) || 0 }}</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">着色器切换速率</span>
-                    <span class="summary-value warn">{{ details?.summary?.shaderPerFrame ?? 0 }} 次/帧 · {{ (details?.summary?.shaderPerSec ?? 0).toLocaleString() }} 次/秒</span>
+                    <span class="summary-value warn">{{ (details && details.summary && details.summary.shaderPerFrame !== undefined) ? details.summary.shaderPerFrame : 0 }} 次/帧 · {{ ((details && details.summary && details.summary.shaderPerSec !== undefined) ? details.summary.shaderPerSec : 0).toLocaleString() }} 次/秒</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">纹理数量</span>
-                    <span class="summary-value">{{ details?.textureCount || 0 }}</span>
+                    <span class="summary-value">{{ (details && details.textureCount) || 0 }}</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">纹理绑定速率</span>
-                    <span class="summary-value warn">{{ details?.summary?.texturePerFrame ?? 0 }} 次/帧 · {{ (details?.summary?.texturePerSec ?? 0).toLocaleString() }} 次/秒</span>
+                    <span class="summary-value warn">{{ (details && details.summary && details.summary.texturePerFrame !== undefined) ? details.summary.texturePerFrame : 0 }} 次/帧 · {{ ((details && details.summary && details.summary.texturePerSec !== undefined) ? details.summary.texturePerSec : 0).toLocaleString() }} 次/秒</span>
                 </div>
             </div>
 
             <!-- 标签切换 -->
             <div class="detail-tabs">
                 <div :class="['detail-tab', activeTab === 'shaders' ? 'active' : '']" @click="activeTab = 'shaders'">
-                    着色器切换 ({{ details?.shaderCount || 0 }})
+                    着色器切换 ({{ (details && details.shaderCount) || 0 }})
                 </div>
                 <div :class="['detail-tab', activeTab === 'textures' ? 'active' : '']" @click="activeTab = 'textures'">
-                    纹理绑定 ({{ details?.textureCount || 0 }})
+                    纹理绑定 ({{ (details && details.textureCount) || 0 }})
                 </div>
                 <div class="detail-sort">
                     <span>排序:</span>

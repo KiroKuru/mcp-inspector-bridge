@@ -1,4 +1,5 @@
 const { watch } = require('vue');
+const { getWebContentsIdCompat } = require('../store');
 
 export function useProfiler(globalState: any, gameView: any, activeTab: any) {
     let tickTimer: any = null;
@@ -17,7 +18,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             if (!wvNow) return;
             // 确保 webview 已挂载 DOM 且 dom-ready 已触发
             if (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected) return;
-            try { wvNow.getWebContentsId(); } catch (e) { return; }
+            try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
             try {
                 wvNow.executeJavaScript(
                     'window.__mcpProfilerTick ? JSON.stringify(window.__mcpProfilerTick()) : null'
@@ -34,7 +35,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             memoryTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
                 if (!wvNow || (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected)) return;
-                try { wvNow.getWebContentsId(); } catch (e) { return; }
+                try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
                 try {
                     wvNow.executeJavaScript(
                         'window.__mcpGetMemoryRanking ? JSON.stringify(window.__mcpGetMemoryRanking()) : null'
@@ -55,7 +56,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             nodeCountTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
                 if (!wvNow || (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected)) return;
-                try { wvNow.getWebContentsId(); } catch (e) { return; }
+                try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
                 try {
                     wvNow.executeJavaScript(
                         'window.__mcpCountNodes ? window.__mcpCountNodes() : 0'
@@ -71,7 +72,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             frameTimelineTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
                 if (!wvNow || (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected)) return;
-                try { wvNow.getWebContentsId(); } catch (e) { return; }
+                try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
                 try {
                     wvNow.executeJavaScript(
                         'window.__mcpGetFrameTimeline ? JSON.stringify(window.__mcpGetFrameTimeline()) : null'
@@ -94,7 +95,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             memoryTimelineTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
                 if (!wvNow || (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected)) return;
-                try { wvNow.getWebContentsId(); } catch (e) { return; }
+                try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
                 try {
                     // 获取内存历史
                     wvNow.executeJavaScript(

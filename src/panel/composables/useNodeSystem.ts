@@ -1,4 +1,5 @@
 const { nextTick, onUnmounted, watch } = require('vue');
+const { getWebContentsIdCompat } = require('../store');
 declare const Editor: any;
 
 export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any, activeTab: any) {
@@ -36,7 +37,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
         if (!wv) return false;
         if (typeof wv.isConnected === 'boolean' && !wv.isConnected) return false;
         try {
-            const id = wv.getWebContentsId();
+            const id = getWebContentsIdCompat(wv);
             if (!id || id <= 0) return false;
             return true;
         } catch (e) {

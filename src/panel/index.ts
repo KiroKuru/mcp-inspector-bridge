@@ -1,35 +1,37 @@
 declare const Editor: any;
-import * as fs from 'fs';
-import * as path from 'path';
+const fs = require('fs');
+const path = require('path');
+const panelDir = Editor.url('packages://mcp-inspector-bridge/dist/panel');
+const req = (p: string) => require(path.join(panelDir, p));
 
-const { createApp, ref, reactive, onMounted, watch, computed } = require('vue');
-const { NodeTree } = require('./components/NodeTree');
-const { NodeInspector } = require('./components/NodeInspector');
-const { RenderDebugger } = require('./components/RenderDebugger');
-const { ScriptManager } = require('./components/ScriptManager');
-const { FrameTimeline } = require('./components/FrameTimeline');
-const { MemoryTimeline } = require('./components/MemoryTimeline');
-const { ShaderTextureDetail } = require('./components/ShaderTextureDetail');
-const { useScriptSystem } = require('./composables/useScriptSystem');
+const { createApp, ref, reactive, onMounted, watch, computed } = require(Editor.url('packages://mcp-inspector-bridge/node_modules/vue'));
+const { NodeTree } = req('./components/NodeTree');
+const { NodeInspector } = req('./components/NodeInspector');
+const { RenderDebugger } = req('./components/RenderDebugger');
+const { ScriptManager } = req('./components/ScriptManager');
+const { FrameTimeline } = req('./components/FrameTimeline');
+const { MemoryTimeline } = req('./components/MemoryTimeline');
+const { ShaderTextureDetail } = req('./components/ShaderTextureDetail');
+const { useScriptSystem } = req('./composables/useScriptSystem');
 
 // 模块级引用，供 messages handlers 访问
 let _scriptSystem: any = null;
 let _refreshGameFn: (() => void) | null = null;
 let _gameViewSystem: any = null;
 
-const templateRaw = fs.readFileSync(path.join(__dirname, '../../src/panel/index.html'), 'utf-8');
+const templateRaw = fs.readFileSync(Editor.url('packages://mcp-inspector-bridge/src/panel/index.html'), 'utf-8');
 const preloadUrlResolved = 'file:///' + Editor.url('packages://mcp-inspector-bridge/dist/preload.js').replace(/\\/g, '/');
 const templateStr = templateRaw.replace('PRELOAD_PLACEHOLDER', preloadUrlResolved);
 
 const http = require('http');
 
-const { globalState } = require('./store');
-const { useLayout } = require('./composables/useLayout');
-const { useTabs } = require('./composables/useTabs');
-const { useGameView } = require('./composables/useGameView');
-const { useDevTools } = require('./composables/useDevTools');
-const { useProfiler } = require('./composables/useProfiler');
-const { useNodeSystem } = require('./composables/useNodeSystem');
+const { globalState, getWebContentsIdCompat } = req('./store');
+const { useLayout } = req('./composables/useLayout');
+const { useTabs } = req('./composables/useTabs');
+const { useGameView } = req('./composables/useGameView');
+const { useDevTools } = req('./composables/useDevTools');
+const { useProfiler } = req('./composables/useProfiler');
+const { useNodeSystem } = req('./composables/useNodeSystem');
 
 module.exports = Editor.Panel.extend({
     style: `
@@ -1046,7 +1048,7 @@ mcp.log('脚本已加载');
                 if (event.reply) event.reply(null, { reqId, error: "WebView detached from DOM" });
                 return;
             }
-            try { wv.getWebContentsId(); } catch(e) {
+            try { getWebContentsIdCompat(wv); } catch(e) {
                 if (event.reply) event.reply(null, { reqId, error: "WebView not ready" });
                 return;
             }
@@ -1072,7 +1074,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
             const code = `
                 (function(){
                     try {
@@ -1089,7 +1091,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
             const code = `
                 (function(){
                     try {
@@ -1107,7 +1109,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
             const code = `
                 (function(){
                     try {
@@ -1123,7 +1125,7 @@ mcp.log('脚本已加载');
              const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
              if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
              const code = `
                  (function(){
                      try {
@@ -1172,7 +1174,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
             
             const tailCount = Math.min(args?.tail || 50, 100);
             const filterLevel = args?.level || 'all';
@@ -1197,7 +1199,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
 
             const code = `
                 (function(){
@@ -1217,7 +1219,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
 
             const limit = args?.limit || 600;
             const code = `
@@ -1241,7 +1243,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
 
             const code = `
                 (function(){
@@ -1260,7 +1262,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
 
             const code = `
                 (function(){
@@ -1279,7 +1281,7 @@ mcp.log('脚本已加载');
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
             if (typeof wv.isConnected === 'boolean' && !wv.isConnected) { if (event.reply) event.reply(null, { error: 'WebView detached from DOM' }); return; }
-            try { wv.getWebContentsId(); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
+            try { getWebContentsIdCompat(wv); } catch(e) { if (event.reply) event.reply(null, { error: 'WebView not ready' }); return; }
 
             const code = `
                 (function(){

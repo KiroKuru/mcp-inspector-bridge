@@ -1,4 +1,5 @@
 const { nextTick, onUnmounted } = require('vue');
+const { getWebContentsIdCompat } = require('../store');
 let remote: any = null;
 try {
     const electron = require('electron');
@@ -79,7 +80,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
                     try {
                         const gameWV: any = gameView.value;
                         if (!gameWV) return;
-                        const gid = gameWV.getWebContentsId();
+                        const gid = getWebContentsIdCompat(gameWV);
                         if (!gid) return;
 
                         clearInterval(captureInterval);
@@ -152,7 +153,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
         try {
             const gameViewEl: any = gameView.value;
             if (gameViewEl) {
-                const gid = gameViewEl.getWebContentsId();
+                const gid = getWebContentsIdCompat(gameViewEl);
                 const gWC = remote.webContents.fromId(gid);
                 if (gWC) {
                     gWC.openDevTools({ mode: 'undocked' });
@@ -173,7 +174,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
         try {
             const gameViewEl: any = gameView.value;
             if (gameViewEl) {
-                const gid = gameViewEl.getWebContentsId();
+                const gid = getWebContentsIdCompat(gameViewEl);
                 if (gid) {
                     const gWC = remote.webContents.fromId(gid);
                     if (gWC && gWC.isDevToolsOpened()) {

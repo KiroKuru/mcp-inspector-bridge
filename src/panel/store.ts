@@ -106,3 +106,14 @@ export const globalState = reactive({
     /** Build 模式下是否成功检测到 Web 构建包产物 */
     isBuildPackageFound: true as boolean,
 });
+
+/** 取得 webview 的 WebContents ID（相容 Electron 5 的 getWebContents().id 與 Electron 7+ 的 getWebContentsId()） */
+export function getWebContentsIdCompat(wv: any): number {
+    if (!wv) throw new Error('WebView not ready');
+    if (typeof wv.getWebContentsId === 'function') return wv.getWebContentsId();
+    if (typeof wv.getWebContents === 'function') {
+        const wc = wv.getWebContents();
+        if (wc && typeof wc.id === 'number') return wc.id;
+    }
+    throw new Error('WebView not ready');
+}
