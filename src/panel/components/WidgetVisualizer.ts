@@ -30,7 +30,7 @@ export const WidgetVisualizer = {
                     </label>
                     <div v-show="getProp('isAlignTop')" style="display:flex; gap: 2px; margin-top:2px; background: rgba(255,255,255,0.05); padding: 2px; border-radius: 3px;">
                         <input type="number" step="1" :value="formatNumber(getProp('top'))" @change="setProp('top', parseFloat($event.target.value))" style="width: 45px; background:transparent; color:#e5c07b; border:none; outline:none; font-size:10px; text-align:right;" />
-                        <span style="font-size:9px; cursor:pointer; color:var(--text-muted); padding: 0 2px;" @click="toggleAbs('isAbsoluteTop')" :title="'单位切换: ' + (getProp('isAbsoluteTop')?'px':'%')">{{ getProp('isAbsoluteTop') ? 'px' : '%' }}</span>
+                        <span style="font-size:9px; cursor:pointer; color:var(--text-muted); padding: 0 2px;" @click="toggleAbs('isAbsoluteTop')" :title="'單位切換: ' + (getProp('isAbsoluteTop')?'px':'%')">{{ getProp('isAbsoluteTop') ? 'px' : '%' }}</span>
                     </div>
                 </div>
 
@@ -85,7 +85,7 @@ export const WidgetVisualizer = {
             <!-- Advanced Section -->
             <div style="border-top: 1px solid var(--border-color); padding-top: 8px;">
                 <div @click="showAdv = !showAdv" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); margin-bottom: 8px; font-weight: bold;">
-                    <span>高级设置</span>
+                    <span>進階設定</span>
                     <span style="font-size: 10px;">{{ showAdv ? '▼' : '◀' }}</span>
                 </div>
                 <div v-show="showAdv" style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px;">
@@ -95,7 +95,7 @@ export const WidgetVisualizer = {
                         <div v-if="getProp('target') && getProp('target').uuid" class="asset-link" style="width: auto; max-width: 140px; padding: 0 8px; min-height: 20px;">
                             <span class="asset-name" :title="getProp('target').uuid">{{ getProp('target').name || 'Node' }}</span>
                         </div>
-                        <span v-else style="color:#ff6b6b; font-size:10px;">无 (父节点)</span>
+                        <span v-else style="color:#ff6b6b; font-size:10px;">無 (父節點)</span>
                     </div>
                     <!-- alignMode -->
                     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px dashed var(--border-color); padding-bottom: 4px;">

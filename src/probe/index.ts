@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { Logger } from './logger';
-// import { initConsoleHijacker } from './console-hijacker'; // 已废弃：日志由主进程 CDP listener 接管
+// import { initConsoleHijacker } from './console-hijacker'; // 已廢棄：日誌由主行程 CDP listener 接管
 import { initCrawler, syncNodeTree } from './crawler';
 import { initHighlighter, startHighlighterHook } from './highlighter';
 import { initProfiler } from './profiler';
@@ -12,13 +12,13 @@ import { initMaskDiagnostics } from './mask-diag';
 import { getCcEngine } from './engine-helper';
 
 (function () {
-    // 幂等性防护：防止 webview 刷新后探针被重复注入导致定时器累积
+    // 冪等性防護：防止 webview 重新整理後探針被重複注入導致定時器累積
     if (window.__mcpProbeInitialized) {
         return;
     }
 
-    // 初始化全局模块暴露区
-    // initConsoleHijacker(); // 已废弃：日志由主进程 CDP listener 接管
+    // 初始化全域模組暴露區
+    // initConsoleHijacker(); // 已廢棄：日誌由主行程 CDP listener 接管
     initCrawler();
     initHighlighter();
     initProfiler();
@@ -123,7 +123,7 @@ import { getCcEngine } from './engine-helper';
             
             window.__mcpSyncNodeTree = syncNodeTree;
 
-            // 设立每 3 秒的环境变量同步
+            // 設立每 3 秒的環境變數同步
             setInterval(() => {
                 if (window.__mcpActiveTab !== undefined && window.__mcpActiveTab !== 2) return;
                 if (window.__mcpInspector && window.__mcpInspector.updateEnv) {
@@ -133,23 +133,23 @@ import { getCcEngine } from './engine-helper';
                 }
             }, 3000);
 
-            // 第一次立刻拉取节点数据并回传，消除等待延迟
+            // 第一次立刻拉取節點資料並回傳，消除等待延遲
             syncNodeTree();
             
-            // 定期提取节点树 (可优化为脏检测机制，此处暂以 interval 替代)
+            // 定期提取節點樹 (可最佳化為髒偵測機制，此處暫以 interval 替代)
             setInterval(() => {
                 if (window.__mcpActiveTab !== undefined && window.__mcpActiveTab !== 0) return;
                 syncNodeTree();
             }, DEBUG_INTERVAL);
 
-            // 标记探针已初始化完成，防止重复注入
+            // 標記探針已初始化完成，防止重複注入
             window.__mcpProbeInitialized = true;
 
-            // 启动高亮悬停侦听生命周期
+            // 啟動高亮懸停偵聽生命週期
             startHighlighterHook();
 
         } catch (err) {
-            console.error('[Probe] 初始化探针发生致命异常:', err);
+            console.error('[Probe] 初始化探針發生致命異常:', err);
             const envData = {
                 url: window.location.href,
                 hasCC: typeof cc !== 'undefined',

@@ -1,25 +1,25 @@
 /**
  * src/proxy-manager.ts
- * 管理 Webview 独立 Session (persist:game-preview) 的网络代理设置
+ * 管理 Webview 獨立 Session (persist:game-preview) 的網路代理設定
  */
 const { session } = require('electron');
 
 /**
- * Webview 代理配置项接口
+ * Webview 代理設定項介面
  */
 export interface WebviewProxyConfig {
-  /** 代理模式: 'system' 跟随系统, 'direct' 直连, 'custom' 自定义代理 */
+  /** 代理模式: 'system' 跟隨系統, 'direct' 直連, 'custom' 自訂代理 */
   mode: 'system' | 'direct' | 'custom';
-  /** 自定义代理服务器地址，如 http://127.0.0.1:8888 或 socks5://127.0.0.1:1080 */
+  /** 自訂代理伺服器位址，如 http://127.0.0.1:8888 或 socks5://127.0.0.1:1080 */
   server?: string;
-  /** 是否绕过本地回环地址 (localhost / 127.0.0.1) */
+  /** 是否繞過本地迴環位址 (localhost / 127.0.0.1) */
   bypassLocalhost: boolean;
 }
 
-/** Webview 独立 Session Partition 名称 */
+/** Webview 獨立 Session Partition 名稱 */
 const PARTITION_NAME = 'persist:game-preview';
 
-/** 当前已保存的代理配置缓存 */
+/** 目前已儲存的代理設定快取 */
 let currentConfig: WebviewProxyConfig = {
   mode: 'system',
   server: '',
@@ -27,8 +27,8 @@ let currentConfig: WebviewProxyConfig = {
 };
 
 /**
- * 将代理配置应用至 Webview Session
- * @param config 代理配置项
+ * 將代理設定套用至 Webview Session
+ * @param config 代理設定項
  */
 export async function applyWebviewProxy(config: WebviewProxyConfig): Promise<void> {
   const targetSession = session.fromPartition(PARTITION_NAME);
@@ -52,8 +52,8 @@ export async function applyWebviewProxy(config: WebviewProxyConfig): Promise<voi
 }
 
 /**
- * 获取当前已保存的代理配置
- * @returns WebviewProxyConfig 当前代理配置对象
+ * 取得目前已儲存的代理設定
+ * @returns WebviewProxyConfig 目前代理設定物件
  */
 export function getWebviewProxyConfig(): WebviewProxyConfig {
   return currentConfig;

@@ -1,4 +1,4 @@
-// 场景内真正负责修改编辑器状态的脚本
+// 場景內真正負責修改編輯器狀態的腳本
 module.exports = {
     'set-property': function (event: any, args: { uuid: string, compName: string | null, compIndex?: number, propKey: string, value: any }) {
         const eng = (window as any).cc;

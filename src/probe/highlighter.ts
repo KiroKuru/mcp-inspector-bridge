@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { Logger } from './logger';
 export function initHighlighter() {
-    // 初始化高亮状态存储
+    // 初始化高亮狀態儲存
     window.__mcpHighlightData = {
         hoverId: null,
         selectId: null,
@@ -15,28 +15,28 @@ export function initHighlighter() {
 }
 
 export function startHighlighterHook() {
-    Logger.log('[Highlighter] startHighlighterHook 被触发，准备首次调用 _initHighlightLayer');
+    Logger.log('[Highlighter] startHighlighterHook 被觸發，準備首次呼叫 _initHighlightLayer');
     _initHighlightLayer();
 
     if (window.cc && window.cc.director) {
         window.cc.director.on(window.cc.Director.EVENT_AFTER_SCENE_LAUNCH, () => {
-            Logger.log('[Highlighter] EVENT_AFTER_SCENE_LAUNCH 触发 — 清除旧场景选中状态');
-            // 清除旧场景的选中/悬停状态（节点已随旧场景销毁）
+            Logger.log('[Highlighter] EVENT_AFTER_SCENE_LAUNCH 觸發 — 清除舊場景選取狀態');
+            // 清除舊場景的選取/懸停狀態（節點已隨舊場景銷毀）
             window.__mcpHighlightData.selectId = null;
             window.__mcpHighlightData.hoverId = null;
             _initHighlightLayer();
-            // 通知面板同步清除树选中状态
+            // 通知面板同步清除樹選取狀態
             if (window.__mcpInspector && window.__mcpInspector.sendClearSelection) {
                 window.__mcpInspector.sendClearSelection();
             }
         });
 
-        // 监听渲染帧重绘
+        // 監聽渲染幀重繪
         window.cc.director.on(window.cc.Director.EVENT_AFTER_UPDATE, () => {
-            // 添加一个心跳日志，确认事件被触发
+            // 新增一個心跳日誌，確認事件被觸發
             const heartBeat = (window.__mcpHighlightData._heartbeat || 0) + 1;
             window.__mcpHighlightData._heartbeat = heartBeat;
-            if (heartBeat % 60 === 0) { // 每60帧打印一次
+            if (heartBeat % 60 === 0) { // 每60幀列印一次
                 Logger.log(`[Highlighter] 心跳: ${heartBeat}, selectId=${window.__mcpHighlightData.selectId}, hoverId=${window.__mcpHighlightData.hoverId}`);
             }
 
@@ -44,9 +44,9 @@ export function startHighlighterHook() {
             const eng = window.cc;
             if (!data.hoverGraphics || !data.hoverNode || !data.hoverNode.isValid ||
                 !data.selectGraphics || !data.selectNode || !data.selectNode.isValid) {
-                // 兜底清除：节点已销毁则清空对应 ID
+                // 兜底清除：節點已銷毀則清空對應 ID
                 if (data.selectNode && !data.selectNode.isValid && data.selectId) {
-                    Logger.log('[Highlighter] 选中节点已销毁，清除 selectId');
+                    Logger.log('[Highlighter] 選取節點已銷毀，清除 selectId');
                     data.selectId = null;
                     if (window.__mcpInspector && window.__mcpInspector.sendClearSelection) {
                         window.__mcpInspector.sendClearSelection();
@@ -115,23 +115,23 @@ export function startHighlighterHook() {
                 }
 
                 if (isHover) {
-                    g.strokeColor = new eng.Color(0, 204, 255, 255); // 浅蓝色边框
-                    g.fillColor = new eng.Color(0, 204, 255, 40);    // 浅蓝透明填充
+                    g.strokeColor = new eng.Color(0, 204, 255, 255); // 淺藍色邊框
+                    g.fillColor = new eng.Color(0, 204, 255, 40);    // 淺藍透明填充
                 } else {
-                    g.strokeColor = new eng.Color(255, 80, 0, 255);  // 偏红橙色强调边框
-                    g.fillColor = new eng.Color(255, 80, 0, 80);     // 较高透明度填充
+                    g.strokeColor = new eng.Color(255, 80, 0, 255);  // 偏紅橙色強調邊框
+                    g.fillColor = new eng.Color(255, 80, 0, 80);     // 較高透明度填充
                 }
 
                 const width = target.width || 0;
                 const height = target.height || 0;
                 
-                // 节点尺寸都为 0 时走点兜底画圈
+                // 節點尺寸都為 0 時走點兜底畫圈
                 if (width === 0 && height === 0) {
                     let center = eng.v2(0, 0);
                     if (typeof target.convertToWorldSpaceAR === 'function') {
                         center = target.convertToWorldSpaceAR(center);
                     }
-                    if (isNaN(center.x) || isNaN(center.y)) return; // 彻底损坏的节点不予绘制
+                    if (isNaN(center.x) || isNaN(center.y)) return; // 徹底損壞的節點不予繪製
 
 
                     g.circle(center.x, center.y, 8);
@@ -172,7 +172,7 @@ export function startHighlighterHook() {
                 drawNodeBox(data.selectId, selectG, false, data.selectNode);
             }
 
-            // 如果悬停对象与选中焦点为同一个（或者为父级选中的同组逻辑等但 UUID 一致的情况则屏蔽画笔）
+            // 如果懸停物件與選取焦點為同一個（或者為父級選取的同組邏輯等但 UUID 一致的情況則屏蔽畫筆）
             if (data.hoverId && data.hoverId !== data.selectId) {
                 drawNodeBox(data.hoverId, hoverG, true, data.hoverNode);
             }
@@ -181,22 +181,22 @@ export function startHighlighterHook() {
 }
 
 function _initHighlightLayer() {
-    Logger.log('[Highlighter] _initHighlightLayer 触发调用');
+    Logger.log('[Highlighter] _initHighlightLayer 觸發呼叫');
     try {
         const eng = window.cc;
         if (!eng || !eng.director) {
-            Logger.warn('[Highlighter] _initHighlightLayer 终止：window.cc 或 window.cc.director 不存在');
+            Logger.warn('[Highlighter] _initHighlightLayer 終止：window.cc 或 window.cc.director 不存在');
             return;
         }
         const scene = eng.director.getScene();
         if (!scene) {
-            Logger.warn('[Highlighter] _initHighlightLayer 终止：director.getScene() 返回为空');
+            Logger.warn('[Highlighter] _initHighlightLayer 終止：director.getScene() 回傳為空');
             return;
         }
 
         let root = scene.getChildByName('McpInspectorRoot');
         if (root) {
-            Logger.log('[Highlighter] 清理历史遗留的 McpInspectorRoot');
+            Logger.log('[Highlighter] 清理歷史遺留的 McpInspectorRoot');
             root.destroy();
         }
 
@@ -233,8 +233,8 @@ function _initHighlightLayer() {
         window.__mcpHighlightData.selectGraphics = select.graphics;
 
         
-        Logger.log('[Highlighter] _initHighlightLayer 完整执行成功，相关 Graphics 工具已就绪！');
+        Logger.log('[Highlighter] _initHighlightLayer 完整執行成功，相關 Graphics 工具已就緒！');
     } catch (err) {
-        console.error('[Highlighter] _initHighlightLayer 执行中发生严重错误而中断！', err);
+        console.error('[Highlighter] _initHighlightLayer 執行中發生嚴重錯誤而中斷！', err);
     }
 }

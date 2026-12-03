@@ -63,16 +63,16 @@ export async function scanActiveInstances(startPort = 4456, endPort = 4556): Pro
     return results.filter(r => r !== null);
 }
 
-// 通过短连接发送请求给 WebSocket
+// 透過短連線發送請求給 WebSocket
 async function sendRpcToCocos(methodName: string, args: any = {}): Promise<any> {
     if (!_activePort && methodName !== 'ping') {
         const instances = await scanActiveInstances();
         if (instances.length > 1) {
-            throw new Error(`[拦截] 检测到多个运行中的游戏项目实例，请先调用 set_active_instance 指定目标工程的端口。\n当前存活实例为:\n${instances.map(i => `- 端口 ${i.port} | 项目 [${i.projectName}] (${i.projectPath})`).join('\n')}`);
+            throw new Error(`[攔截] 偵測到多個執行中的遊戲專案實例，請先呼叫 set_active_instance 指定目標專案的連接埠。\n目前存活實例為:\n${instances.map(i => `- 連接埠 ${i.port} | 專案 [${i.projectName}] (${i.projectPath})`).join('\n')}`);
         } else if (instances.length === 1) {
             _activePort = instances[0].port;
         } else {
-            throw new Error("未能找到任何运行中且挂载了 mcp-inspector-bridge 的 Cocos Creator 项目（已扫描端口 4456-4556未能发现）。");
+            throw new Error("未能找到任何執行中且掛載了 mcp-inspector-bridge 的 Cocos Creator 專案（已掃描連接埠 4456-4556 未能發現）。");
         }
     }
     
@@ -132,7 +132,7 @@ async function sendRpcToCocos(methodName: string, args: any = {}): Promise<any> 
             if (!isDone) {
                 isDone = true;
                 clearTimeout(timeout);
-                // 解除可能由由于目标游戏异常退出导致的死锁
+                // 解除可能由於目標遊戲異常退出導致的死鎖
                 if (err.code === 'ECONNREFUSED') {
                     _activePort = null;
                 }

@@ -9,7 +9,7 @@
 		"watch": "tsc -w & esbuild src/probe/index.ts --bundle --outfile=dist/probe.js --watch & esbuild src/mcp-client/index.ts --bundle --platform=node --outfile=dist/mcp-client/index.js --watch"
 	},
 	"main-menu": {
-		"MCP 桥接器/开启运行时面板": {
+		"MCP 橋接器/開啟執行時面板": {
 			"message": "mcp-inspector-bridge:open"
 		}
 	},
@@ -17,7 +17,7 @@
 	"panel": {
 		"main": "dist/panel/index.js",
 		"type": "dockable",
-		"title": "⚔︎ 预览面板",
+		"title": "⚔︎ 預覽面板",
 		"width": 800,
 		"height": 600
 	},

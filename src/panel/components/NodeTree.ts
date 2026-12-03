@@ -12,8 +12,8 @@ export const NodeTree = {
     template: `
         <div class="node-tree-wrap" @click="onContainerClick">
             <div class="search-bar" style="position: relative;">
-                <input type="text" v-model="searchQuery" placeholder="🔍 搜索节点名称..." style="padding-right: 24px;" />
-                <span v-if="searchQuery" @click="clearSearch" title="清空搜索与定位"
+                <input type="text" v-model="searchQuery" placeholder="🔍 搜尋節點名稱..." style="padding-right: 24px;" />
+                <span v-if="searchQuery" @click="clearSearch" title="清空搜尋與定位"
                       style="position: absolute; right: 10px; top: 46%; transform: translateY(-50%); cursor: pointer; color: #888; font-size: 16px; font-weight: bold;">
                     &times;
                 </span>
@@ -21,7 +21,7 @@ export const NodeTree = {
             <div class="tree-content" ref="treeContentRef" style="padding-bottom: 0;">
                 <div style="min-width: 100%; width: max-content; padding-bottom: 5px;">
                     <div v-if="visibleNodes.length === 0" class="empty-hint">
-                        没有找到匹配的节点
+                        沒有找到符合的節點
                     </div>
                     <div v-for="node in visibleNodes" :key="node.id" 
                          class="tree-node" 
@@ -59,18 +59,18 @@ export const NodeTree = {
     setup(props: any, { emit }: any) {
         const searchQuery = ref('');
         const selectedId = ref('');
-        // 滚动定位容器：面板运行于 Shadow DOM，必须从组件内部容器查询目标行
+        // 捲動定位容器：面板執行於 Shadow DOM，必須從元件內部容器查詢目標行
         const treeContentRef = ref(null);
-        // 保存节点的展开状态 id -> boolean
+        // 儲存節點的展開狀態 id -> boolean
         const expandedState = ref({} as Record<string, boolean>);
 
-        // 打平层级树结构为一维数组，便于执行虚拟列表渲染和搜索过滤
+        // 打平層級樹結構為一維陣列，便於執行虛擬列表渲染和搜尋過濾
         const visibleNodes = computed(() => {
             const list: any[] = [];
             const queries = searchQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
             const isSearching = queries.length > 0;
             
-            // 第一遍：深搜打上匹配标记缓存
+            // 第一遍：深搜打上符合標記快取
             const matchState = new Map<string, { isMatch: boolean, hasMatchedDescendant: boolean, matchedComponent: string }>();
             
             function markMatches(node: any): { isMatch: boolean, hasMatchedDescendant: boolean, matchedComponent: string } {
@@ -121,7 +121,7 @@ export const NodeTree = {
                 }
             }
 
-            // 第二遍：入队可见渲染列表
+            // 第二遍：入隊可見渲染列表
             function traverse(node: any, depth: number, isVisible: boolean, isRevealedByParent: boolean, currentPath: string[]) {
                 if (!node || !node.id) return;
                 
@@ -148,7 +148,7 @@ export const NodeTree = {
                 if (!isSearching) {
                     shouldPush = isVisible;
                 } else {
-                    shouldPush = isVisible && (matches || hasMatchedDescendant); // 严格路径过滤，只塞入匹配链
+                    shouldPush = isVisible && (matches || hasMatchedDescendant); // 嚴格路徑過濾，只塞入符合鏈
                 }
 
                 if (shouldPush) {
@@ -184,9 +184,9 @@ export const NodeTree = {
                             const childOnTrack = childState ? (childState.isMatch || childState.hasMatchedDescendant) : false;
                             
                             if (childOnTrack) {
-                                childVisible = isVisible; // 只有位于匹配树干上的子节点才有资格向下钻递可见性
+                                childVisible = isVisible; // 只有位於符合樹幹上的子節點才有資格向下鑽遞可見性
                             } else {
-                                childVisible = false; // 严格剔除一切不相关的并列节点以及普通子节点
+                                childVisible = false; // 嚴格剔除一切不相關的並列節點以及普通子節點
                             }
                         }
                         
@@ -212,7 +212,7 @@ export const NodeTree = {
         };
 
         const selectNode = (node: any) => {
-            // 切换取消选中：再次点击已选中节点则清除选中
+            // 切換取消選取：再次點擊已選取節點則清除選取
             if (node.id === selectedId.value) {
                 console.log(`[Selection-Debug] Trigger: Panel-Tree-ToggleDeselect | NodeID: ${node.id}`);
                 selectedId.value = '';
@@ -221,7 +221,7 @@ export const NodeTree = {
             }
             console.log(`[Selection-Debug] Trigger: Panel-Tree-Click | NodeID: ${node.id} | Name: ${node.name || 'Unknown'}`);
             selectedId.value = node.id;
-            // 记录下所有的祖先级 ID 以便清除搜索后能自动连级展开
+            // 記錄下所有的祖先級 ID 以便清除搜尋後能自動連級展開
             if (node.ancestorIds) {
                 node.ancestorIds.forEach((pid: string) => {
                     expandedState.value[pid] = true;
@@ -268,21 +268,21 @@ export const NodeTree = {
             }
 
             if (found && path) {
-                // 1. 展开所有长辈节点
+                // 1. 展開所有長輩節點
                 (path as string[]).forEach((pid: string) => {
                     expandedState.value[pid] = true;
                 });
                 
-                // 2. 模拟高亮选中对象
+                // 2. 模擬高亮選取物件
                 selectedId.value = targetId;
 
-                // 3. 若搜索过滤把目标行藏住了，先清空搜索关键字让目标行渲染可见
+                // 3. 若搜尋過濾把目標行藏住了，先清空搜尋關鍵字讓目標行渲染可見
                 if (searchQuery.value) {
                     searchQuery.value = '';
                 }
 
-                // 4. 等展开/选中/清搜索渲染完成后，从组件内容器查询目标行并滑向视野中央
-                // 注意：面板运行在 Shadow DOM 中，document.querySelector 穿不透 Shadow 边界，必须使用组件内容器查询
+                // 4. 等展開/選取/清搜尋渲染完成後，從元件內容器查詢目標行並滑向視野中央
+                // 注意：面板執行在 Shadow DOM 中，document.querySelector 穿不透 Shadow 邊界，必須使用元件內容器查詢
                 nextTick(() => {
                     const container: any = treeContentRef.value;
                     const el = container ? container.querySelector('.tree-node.active') : null;
@@ -291,7 +291,7 @@ export const NodeTree = {
 
                 console.log(`[Selection-Debug] Trigger: Panel-Tree-ExpandToNode | TargetID: ${targetId}`);
 
-                // 发送给外层通知数据装配
+                // 發送給外層通知資料裝配
                 emit('select', { id: targetId });
                 return true;
             }
@@ -314,7 +314,7 @@ export const NodeTree = {
         };
 
         const highlight = (name: string, isMatch?: boolean) => {
-            if (isMatch === false) return name; // 搜索模式下此节点并不匹配
+            if (isMatch === false) return name; // 搜尋模式下此節點並不符合
             const queries = searchQuery.value.trim().split(/\s+/).filter(Boolean);
             if (queries.length === 0) return name;
             
@@ -326,7 +326,7 @@ export const NodeTree = {
         const getIcon = (node: any) => {
             if (node.isScene) return '🌐';
             if (node.prefabRoot) return '📦';
-            return ''; // 普通节点没有任何图标，避免任何像复选框的错觉
+            return ''; // 普通節點沒有任何圖示，避免任何像核取方塊的錯覺
         };
 
         const getPrefabClass = (node: any) => {

@@ -85,7 +85,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                                         const findUuid = (obj: any, depth = 0): string | null => {
                                             if (!obj || typeof obj !== 'object' || depth > 6) return null;
                                             
-                                            // 预制体引用通常存在 asset 节点下，提取其中的 uuid 值 (同时规避提取到当前节点的自身 uuid 或者是 fileId)
+                                            // 預製體引用通常存在 asset 節點下，提取其中的 uuid 值 (同時規避提取到目前節點的自身 uuid 或者是 fileId)
                                             if (obj.uuid && typeof obj.uuid === 'string' && obj.uuid.length > 10 && obj.uuid.indexOf('-') !== -1 && obj.uuid !== node.id) {
                                                 return obj.uuid;
                                             }
@@ -93,9 +93,9 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                                                 return obj._uuid;
                                             }
                                             
-                                            // 遍历对象，特别是我们要往 .value, .asset 等深入
+                                            // 遍歷物件，特別是我們要往 .value, .asset 等深入
                                             for (let key in obj) {
-                                                if (key === 'fileId' || key === 'root' || key === 'sync') continue; // 跳过不相关的
+                                                if (key === 'fileId' || key === 'root' || key === 'sync') continue; // 跳過不相關的
                                                 const res = findUuid(obj[key], depth + 1);
                                                 if (res) return res;
                                             }
@@ -166,7 +166,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                 if (window.__mcpCrawler && typeof window.__mcpCrawler.updateNodeProperty === 'function') {
                     window.__mcpCrawler.updateNodeProperty('${uuid}', ${compStr}, '${propKey}', ${valStr}, ${compIndex !== undefined ? compIndex : -1}, ${arrIdxStr});
                 } else {
-                    console.error("[MCP Bridge] 致命错误: window.__mcpCrawler.updateNodeProperty 未就绪或丢失。");
+                    console.error("[MCP Bridge] 致命錯誤: window.__mcpCrawler.updateNodeProperty 未就緒或遺失。");
                 }
             `;
             const __p1 = wv.executeJavaScript(code);
@@ -174,7 +174,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
 
             try {
                 if (!globalState.isEditorSceneActive) {
-                    console.warn('[Bridge] 场景未激活，拦截了向 Editor 的底层 IPC 调用以防报错');
+                    console.warn('[Bridge] 場景未啟用，攔截了向 Editor 的底層 IPC 呼叫以防報錯');
                     return;
                 }
                 if (typeof Editor !== 'undefined' && Editor.Ipc) {
@@ -222,39 +222,39 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                         targetWin.__mcpRenderDebuggerHook.restoreHooks();
                     }
                 }
-            `).catch((err: any) => console.error("[RenderDebugger] executeJavaScript 抛出异常:", err));
+            `).catch((err: any) => console.error("[RenderDebugger] executeJavaScript 拋出異常:", err));
     };
 
-    // ===== 补定位状态：树缓存未命中时挂起，等待重同步数据到达后自动重试 =====
-    let pendingLocateUuid: string | null = null; // 挂起待补定位的节点 UUID
-    let locateRetryCount = 0;                    // 当前挂起定位已重试次数
-    const MAX_LOCATE_RETRY = 3;                  // 重试上限，防止无限循环
+    // ===== 補定位狀態：樹快取未命中時掛起，等待重同步資料到達後自動重試 =====
+    let pendingLocateUuid: string | null = null; // 掛起待補定位的節點 UUID
+    let locateRetryCount = 0;                    // 目前掛起定位已重試次數
+    const MAX_LOCATE_RETRY = 3;                  // 重試上限，防止無窮迴圈
 
     /**
-     * 定位并展开指定 UUID 的节点（包含自动切换至节点树 Tab 逻辑）
-     * 树缓存未命中时挂起 pendingLocateUuid，待重同步数据到达后由 watch 自动重试补定位
-     * @param uuid 目标节点 UUID
+     * 定位並展開指定 UUID 的節點（包含自動切換至節點樹 Tab 邏輯）
+     * 樹快取未命中時掛起 pendingLocateUuid，待重同步資料到達後由 watch 自動重試補定位
+     * @param uuid 目標節點 UUID
      */
     const locateAndExpandNode = (uuid: string) => {
         if (!uuid) return;
-        activeTab.value = 0; // 自动切换至节点树 Tab
+        activeTab.value = 0; // 自動切換至節點樹 Tab
         nextTick(() => {
             const nt: any = nodeTreeRef.value;
-            // 首次调用的同步异常按未命中处理，避免抛出中断后续挂起/兜底流程导致定位静默失败
+            // 首次呼叫的同步異常按未命中處理，避免拋出中斷後續掛起/兜底流程導致定位靜默失敗
             let success = false;
             try {
                 success = !!(nt && typeof nt.expandToNode === 'function' && nt.expandToNode(uuid));
             } catch (err) {
-                console.warn('[Bridge] expandToNode 首次调用异常，转入补定位重试:', err);
+                console.warn('[Bridge] expandToNode 首次呼叫異常，轉入補定位重試:', err);
             }
             if (success) {
-                // 定位成功：清空挂起状态（最新定位覆盖旧挂起）
+                // 定位成功：清空掛起狀態（最新定位覆蓋舊掛起）
                 pendingLocateUuid = null;
                 locateRetryCount = 0;
                 return;
             }
-            console.warn(`[Bridge] 节点树缓存中未找到节点(UUID: ${uuid})，启用属性兜底同步`);
-            // 记录挂起定位（含树组件未挂载场景），后到拾取覆盖旧挂起
+            console.warn(`[Bridge] 節點樹快取中未找到節點(UUID: ${uuid})，啟用屬性兜底同步`);
+            // 記錄掛起定位（含樹元件未掛載場景），後到拾取覆蓋舊掛起
             pendingLocateUuid = uuid;
             locateRetryCount = 0;
             onNodeSelect({ id: uuid }, true);
@@ -269,15 +269,15 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
     };
 
     /**
-     * 监听节点树重同步完成（update-tree 回流刷新 globalState.lastTreeUpdate），
-     * 若存在挂起的补定位请求则自动重试展开；最多重试 MAX_LOCATE_RETRY 次后可见告警放弃
-     * 注意 1：使用 flush: 'post' 确保重试在组件以新树完成渲染后执行，避免读到旧树
-     * 注意 2：lastTreeUpdate 归零（预览刷新/初始化）只是树失效信号而非新数据到达，
-     *         此时直接忽略且不消耗重试计数，保持挂起定位待刷新后的真实更新继续补定位
+     * 監聽節點樹重同步完成（update-tree 回流重新整理 globalState.lastTreeUpdate），
+     * 若存在掛起的補定位請求則自動重試展開；最多重試 MAX_LOCATE_RETRY 次後可見告警放棄
+     * 注意 1：使用 flush: 'post' 確保重試在元件以新樹完成渲染後執行，避免讀到舊樹
+     * 注意 2：lastTreeUpdate 歸零（預覽重新整理/初始化）只是樹失效訊號而非新資料到達，
+     *         此時直接忽略且不消耗重試計數，保持掛起定位待重新整理後的真實更新繼續補定位
      */
     watch(() => globalState.lastTreeUpdate, () => {
         if (!pendingLocateUuid) return;
-        // 树失效信号（预览刷新/初始化归零）：不消耗重试预算，保持挂起定位
+        // 樹失效訊號（預覽重新整理/初始化歸零）：不消耗重試預算，保持掛起定位
         if (globalState.lastTreeUpdate === 0) return;
         try {
             const nt: any = nodeTreeRef.value;
@@ -288,11 +288,11 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                 return;
             }
         } catch (err) {
-            console.warn('[Bridge] 补定位重试发生异常:', err);
+            console.warn('[Bridge] 補定位重試發生異常:', err);
         }
         locateRetryCount++;
         if (locateRetryCount >= MAX_LOCATE_RETRY) {
-            const msg = `[Bridge] 节点树重同步后仍未找到节点(UUID: ${pendingLocateUuid})，已放弃补定位`;
+            const msg = `[Bridge] 節點樹重同步後仍未找到節點(UUID: ${pendingLocateUuid})，已放棄補定位`;
             if (typeof Editor !== 'undefined' && Editor.warn) Editor.warn(msg);
             else console.warn(msg);
             pendingLocateUuid = null;
@@ -322,7 +322,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
         if (nodeTreeRef.value) {
             const targetId = uuid;
             const success = (nodeTreeRef.value as any).expandToNode(targetId);
-            if (!success) console.warn(`[Bridge] 树组件未能展开节点：${targetId}`);
+            if (!success) console.warn(`[Bridge] 樹元件未能展開節點：${targetId}`);
         }
     };
 
@@ -363,7 +363,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                 }
                 if (typeof Editor !== 'undefined' && Editor.Ipc) Editor.Ipc.sendToAll('assets:hint', targetUuid);
             } catch (e: any) {
-                console.warn(`[Bridge] IPC 发送失败: ${e.message}`);
+                console.warn(`[Bridge] IPC 發送失敗: ${e.message}`);
             }
         }, 300);
     };
@@ -394,7 +394,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
         }
     };
 
-    // 自动刷新逻辑
+    // 自動重新整理邏輯
     let autoRefreshTimer: any = null;
     let autoRefreshPaused = false;
 
@@ -402,7 +402,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
         if (autoRefreshTimer) return;
         autoRefreshTimer = setInterval(() => {
             if (autoRefreshPaused) return;
-            // 前置拦截：如果在悬停 inspector 面板、未选中节点或者当前选项卡并非游戏视图场景，放弃请求
+            // 前置攔截：如果在懸停 inspector 面板、未選取節點或者目前分頁並非遊戲檢視場景，放棄請求
             if (globalState.isInspectorHovered) return;
             if (globalState.isInspectorFocused) return;
             if (!globalState.nodeDetail || !globalState.nodeDetail.id) return;
@@ -435,13 +435,13 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
     const exportNodeAsPsd = async (uuid: string, nodeName: string) => {
         const wv: any = gameView.value;
         if (!isWebViewReady(wv)) {
-            if (typeof Editor !== 'undefined') Editor.warn('[PSD Export] WebView 未就绪');
+            if (typeof Editor !== 'undefined') Editor.warn('[PSD Export] WebView 未就緒');
             return;
         }
 
-        if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 1. 开始导出节点: ${nodeName} (${uuid})`);
+        if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 1. 開始匯出節點: ${nodeName} (${uuid})`);
 
-        // 强行注入最新编译的 probe.js 确保热更新
+        // 強行注入最新編譯的 probe.js 確保熱更新
         try {
             const fs = require('fs');
             const path = require('path');
@@ -454,40 +454,40 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
 
         const code = `window.__mcpCrawler ? window.__mcpCrawler.exportNodeAsPsdData('${uuid}') : null`;
         try {
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 2. 正在向 WebView 发送脚本抓取节点数据...`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 2. 正在向 WebView 發送腳本抓取節點資料...`);
             const res = await wv.executeJavaScript(code);
             if (!res) {
-                if (typeof Editor !== 'undefined') Editor.warn('[PSD Export] 获取节点栅格化数据失败：WebView 返回空数据');
+                if (typeof Editor !== 'undefined') Editor.warn('[PSD Export] 取得節點柵格化資料失敗：WebView 回傳空資料');
                 return;
             }
             
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 3. 成功获取 WebView 数据, 字节长度: ${res.length}`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 3. 成功取得 WebView 資料, 位元組長度: ${res.length}`);
             const parsedData = JSON.parse(res);
             const { width, height, layers } = parsedData;
             if (!layers || layers.length === 0) {
-                if (typeof Editor !== 'undefined') Editor.warn('[PSD Export] 没有可以导出的图层（可能图层没有渲染组件或未激活）');
+                if (typeof Editor !== 'undefined') Editor.warn('[PSD Export] 沒有可以匯出的圖層（可能圖層沒有渲染元件或未啟用）');
                 return;
             }
 
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 4. 解析图层结构成功: 设计分辨率为 ${width}x${height}, 图层数量: ${layers.length}`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 4. 解析圖層結構成功: 設計解析度為 ${width}x${height}, 圖層數量: ${layers.length}`);
 
-            // 1. 异步加载所有图层 Base64 图片
+            // 1. 非同步載入所有圖層 Base64 圖片
             const loadImg = (base64Str: string, name: string): Promise<HTMLImageElement | null> => {
                 return new Promise((resolve) => {
                     const img = new Image();
                     img.onload = () => {
-                        if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] - 成功加载图片数据: ${name} (尺寸: ${img.width}x${img.height})`);
+                        if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] - 成功載入圖片資料: ${name} (尺寸: ${img.width}x${img.height})`);
                         resolve(img);
                     };
                     img.onerror = (e) => {
-                        if (typeof Editor !== 'undefined') Editor.error(`[PSD Export] - 图片数据加载失败: ${name}`);
+                        if (typeof Editor !== 'undefined') Editor.error(`[PSD Export] - 圖片資料載入失敗: ${name}`);
                         resolve(null);
                     };
                     img.src = base64Str;
                 });
             };
 
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 5. 正在异步载入所有 Base64 图片资源...`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 5. 正在非同步載入所有 Base64 圖片資源...`);
             const loadedLayers = await Promise.all(layers.map(async (layer: any, idx: number) => {
                 if (layer.imageBase64) {
                     const img = await loadImg(layer.imageBase64, `${layer.name || 'Unnamed'}[${idx}]`);
@@ -496,8 +496,8 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                 return { ...layer, img: null };
             }));
 
-            // 2. 引入 ag-psd 进行打包装包
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 6. 正在构建 PSD 树形图层结构...`);
+            // 2. 引入 ag-psd 進行打包
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 6. 正在建構 PSD 樹狀圖層結構...`);
             const { writePsd } = require('ag-psd');
             const psdChildren: any[] = [];
             const stack = [psdChildren];
@@ -520,7 +520,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                     stack.pop();
                 } else if (item.type === 'image') {
                     if (!item.img) {
-                        if (typeof Editor !== 'undefined') Editor.warn(`[PSD Export] 忽略空图像图层: ${item.name}`);
+                        if (typeof Editor !== 'undefined') Editor.warn(`[PSD Export] 忽略空影像圖層: ${item.name}`);
                         continue;
                     }
                     imageCount++;
@@ -533,7 +533,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                     }
                     
                     if (typeof Editor !== 'undefined') {
-                        Editor.log(`[PSD Export] - 放置图片图层: ${item.name}, left: ${item.left}, top: ${item.top}, width: ${item.width}, height: ${item.height}`);
+                        Editor.log(`[PSD Export] - 放置圖片圖層: ${item.name}, left: ${item.left}, top: ${item.top}, width: ${item.width}, height: ${item.height}`);
                     }
                     
                     stack[stack.length - 1].push({
@@ -546,7 +546,7 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                 }
             }
 
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 7. 树形构建完成: 图层组(文件夹)数: ${groupCount}, 图像图层数: ${imageCount}`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 7. 樹狀建構完成: 圖層群組(資料夾)數: ${groupCount}, 影像圖層數: ${imageCount}`);
 
             const psdConfig = {
                 width: width,
@@ -554,31 +554,31 @@ export function useNodeSystem(globalState: any, gameView: any, nodeTreeRef: any,
                 children: psdChildren
             };
 
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 8. 正在通过 ag-psd 序列化为 PSD ArrayBuffer...`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 8. 正在透過 ag-psd 序列化為 PSD ArrayBuffer...`);
             const psdBuffer = writePsd(psdConfig);
-            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 9. 序列化成功, Buffer 大小: ${psdBuffer.byteLength} 字节`);
+            if (typeof Editor !== 'undefined') Editor.log(`[PSD Export] 9. 序列化成功, Buffer 大小: ${psdBuffer.byteLength} 位元組`);
             
-            // 3. 将 Uint8Array/Buffer 发送给主进程完成系统对话框保存
+            // 3. 將 Uint8Array/Buffer 發送給主行程完成系統對話框儲存
             if (typeof Editor !== 'undefined') {
                 const arr = Array.from(new Uint8Array(psdBuffer));
-                Editor.log(`[PSD Export] 10. 正在发送保存指令到主进程...`);
+                Editor.log(`[PSD Export] 10. 正在發送儲存指令到主行程...`);
                 Editor.Ipc.sendToMain('mcp-inspector-bridge:psd-save-file', 
                     { defaultName: `${nodeName}.psd`, bufferArray: arr }, 
                     (err: any, reply: any) => {
                         if (err) {
-                            Editor.error('[PSD Export] 保存文件时主进程报错:', err.message || err);
+                            Editor.error('[PSD Export] 儲存檔案時主行程報錯:', err.message || err);
                             return;
                         }
                         if (reply && reply.success) {
-                            Editor.log(`[PSD Export] 11. PSD 成功保存至: ${reply.filePath}`);
+                            Editor.log(`[PSD Export] 11. PSD 成功儲存至: ${reply.filePath}`);
                         } else if (reply && reply.canceled) {
-                            Editor.log(`[PSD Export] 用户取消了保存操作`);
+                            Editor.log(`[PSD Export] 使用者取消了儲存操作`);
                         }
                     }
                 );
             }
         } catch (e: any) {
-            if (typeof Editor !== 'undefined') Editor.error('[PSD Export] 导出异常:', e.stack || e.message || e);
+            if (typeof Editor !== 'undefined') Editor.error('[PSD Export] 匯出異常:', e.stack || e.message || e);
         }
     };
 

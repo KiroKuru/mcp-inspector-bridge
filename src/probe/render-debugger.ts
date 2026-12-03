@@ -18,13 +18,13 @@ export function initRenderDebugger() {
                 _originDeviceDraw: null,
                 _lastSnapshotSendTime: 0,
 
-                // --- 画面重绘回放 ---
+                // --- 畫面重繪回放 ---
                 _replayLimit: -1,
                 _currentReplayDrawCallCount: 0,
                 _requestCaptureThisFrame: false,
-                _pendingCommands: [], // 收集发往下一个 DrawCall 的 Command 详情
-                _tempBatchesData: [[]], // 存储同步批处理的数据分片
-                _currentMcpBatchIndex: 0, // 当前数据分片游标
+                _pendingCommands: [], // 收集發往下一個 DrawCall 的 Command 詳情
+                _tempBatchesData: [[]], // 儲存同步批次處理的資料分片
+                _currentMcpBatchIndex: 0, // 目前資料分片游標
                 _isFlushingBatcher: false,
                 _currentFlushingBatchIndex: 0,
                 _currentFlushingBatcher: null,
@@ -32,10 +32,10 @@ export function initRenderDebugger() {
                 stepToDrawCall: function (limitIndex: number, frameSnapshotData: any) {
                     this._replayLimit = limitIndex;
                     this._requestCaptureThisFrame = true;
-                    // 尝试促使引擎渲染
+                    // 嘗試促使引擎渲染
                     const eng = window.cc || window.editorEngine;
                     if (eng && eng.director && eng.director.isPaused()) {
-                        // 强制触发一次绘制以便我们能捕获
+                        // 強制觸發一次繪製以便我們能擷取
                         eng.director.mainLoop(eng.director._deltaTime);
                     }
                 },
@@ -54,15 +54,15 @@ export function initRenderDebugger() {
                     if (!eng) eng = window.cc;
 
                     if (!eng || !eng.RenderComponent) {
-                        Logger.warn("[RenderDebugger] 初始化失败：未找到 cc.RenderComponent");
+                        Logger.warn("[RenderDebugger] 初始化失敗：未找到 cc.RenderComponent");
                         return;
                     }
 
-                    // Cocos 2.4 引擎真实拼写错误：_checkBacth 而非 _checkBatch
+                    // Cocos 2.4 引擎真實拼寫錯誤：_checkBacth 而非 _checkBatch
                     const methodName = typeof eng.RenderComponent.prototype._checkBacth === 'function' ? '_checkBacth' : '_checkBatch';
 
                     if (typeof eng.RenderComponent.prototype[methodName] !== 'function') {
-                        Logger.warn(`[RenderDebugger] 无法定位合批检测函数：${methodName}() 不存在`);
+                        Logger.warn(`[RenderDebugger] 無法定位合批偵測函式：${methodName}() 不存在`);
                         return;
                     }
 
@@ -82,12 +82,12 @@ export function initRenderDebugger() {
                                         if (batcher.material.name !== 'default-material' && batcher.node && batcher.node !== batcher._dummyNode) {
                                             const diffs = [];
                                             if (newMaterial.name !== batcher.material.name) {
-                                                diffs.push(`材质实例不同 [${batcher.material.name} -> ${newMaterial.name}]`);
+                                                diffs.push(`材質實例不同 [${batcher.material.name} -> ${newMaterial.name}]`);
                                             } else if (newHash !== oldHash) {
-                                                diffs.push(`材质内部参数变动 (疑似纹理或合批未开)`);
+                                                diffs.push(`材質內部參數變動 (疑似紋理或合批未開)`);
                                             }
                                             if (batcher.cullingMask !== cullingMask) {
-                                                diffs.push(`Culling Mask 变动 [${batcher.cullingMask} -> ${cullingMask}]`);
+                                                diffs.push(`Culling Mask 變動 [${batcher.cullingMask} -> ${cullingMask}]`);
                                             }
 
                                             const culpritNode = this.node;
@@ -98,10 +98,10 @@ export function initRenderDebugger() {
                                             const culpritId = culpritNode ? (culpritNode.uuid || culpritNode.id || '') : '';
                                             const victimId = victimNode ? (victimNode.uuid || victimNode.id || '') : '';
 
-                                            // 完全静默原生控制台，废弃控制台警告直出时代的过渡代码：
-                                            // console.warn(\`[RenderDebugger] 🚫 <合批被迫中断> ...\`);
+                                            // 完全靜默原生主控台，廢棄主控台警告直出時代的過渡程式碼：
+                                            // console.warn(\`[RenderDebugger] 🚫 <合批被迫中斷> ...\`);
 
-                                            // 阶段一改造：增加前缀 JSON 以向外广播
+                                            // 階段一改造：增加前綴 JSON 以向外廣播
                                             const payload = {
                                                 type: 'render-debugger:batch-break',
                                                 data: {
@@ -113,7 +113,7 @@ export function initRenderDebugger() {
                                                 }
                                             };
 
-                                            // [真正静默模式]：寻找宿主 IPC 专线投递避免污染 Console
+                                            // [真正靜默模式]：尋找宿主 IPC 專線投遞避免污染 Console
                                             if (window.__mcpInspector && window.__mcpInspector.sendRenderDebuggerPayload) {
                                                 window.__mcpInspector.sendRenderDebuggerPayload(payload);
                                             } else {
@@ -127,7 +127,7 @@ export function initRenderDebugger() {
                         }
                         const ret = self._originCheckBatch.call(this, batcher, cullingMask);
 
-                        // [Phase 4] 收集参与当前正在合批的渲染指令参数
+                        // [Phase 4] 收集參與目前正在合批的渲染指令參數
                         if (self._isActive && self._isCaptureEnabled && self._currentFrame) {
 
                             if (batcher && !batcher.__mcp_execute_hooked) {
@@ -136,13 +136,13 @@ export function initRenderDebugger() {
                                     if (!origFunc) return origFunc;
                                     return function () {
                                         let ret;
-                                        // 标记当前 Batcher 正在排放 DrawCall
+                                        // 標記目前 Batcher 正在排放 DrawCall
                                         if (self._isActive && self._isCaptureEnabled && self._currentFrame) {
                                             self._currentFlushingBatcher = this;
                                             this.__mcp_flushing_index = 0;
                                         }
                                         ret = origFunc.apply(this, arguments);
-                                        // 排放结束，重置并清空数据
+                                        // 排放結束，重置並清空資料
                                         if (self._isActive && self._isCaptureEnabled && self._currentFrame) {
                                             if (self._currentFlushingBatcher === this) {
                                                 self._currentFlushingBatcher = null;
@@ -161,19 +161,19 @@ export function initRenderDebugger() {
                             let bSrc = mat ? mat.getProperty('blendSrc') : undefined;
                             let bDst = mat ? mat.getProperty('blendDst') : undefined;
 
-                            // 回退拾取：常规组件如果材质取不到则读取组件私有混合模式属性
+                            // 回退拾取：常規元件如果材質取不到則讀取元件私有混合模式屬性
                             if (bSrc === undefined && this.srcBlendFactor !== undefined) bSrc = this.srcBlendFactor;
                             if (bDst === undefined && this.dstBlendFactor !== undefined) bDst = this.dstBlendFactor;
 
-                            // 嗅探并动态拦截 CC 2.4 所用 Batcher 的各种底层 Flush 变体函数
-                            // 只要底层执行了上传派发缓存区，我们就严格闭合当前的组件槽并开启下一个插槽
+                            // 嗅探並動態攔截 CC 2.4 所用 Batcher 的各種底層 Flush 變體函式
+                            // 只要底層執行了上傳派發快取區，我們就嚴格閉合目前的元件槽並開啟下一個插槽
                             ['flush', '_flush', '_flushIA', '_flushMaterial'].forEach(fn => {
                                 if (typeof batcher[fn] === 'function' && !batcher['__mcp_' + fn + '_hooked']) {
                                     batcher['__mcp_' + fn + '_hooked'] = true;
                                     let oldFn = batcher[fn];
                                     batcher[fn] = function () {
                                         if (self._isActive && self._isCaptureEnabled && self._currentFrame) {
-                                            // Guard 验证：防止嵌套 flush 导致越级空包
+                                            // Guard 驗證：防止巢狀 flush 導致越級空包
                                             if (self._tempBatchesData[self._currentMcpBatchIndex] && self._tempBatchesData[self._currentMcpBatchIndex].length > 0) {
                                                 self._currentMcpBatchIndex++;
                                                 self._tempBatchesData[self._currentMcpBatchIndex] = [];
@@ -206,11 +206,11 @@ export function initRenderDebugger() {
                         return ret;
                     };
 
-                    // --- 1. mainLoop 钩子 (帧起始/结束) ---
+                    // --- 1. mainLoop 鉤子 (幀起始/結束) ---
                     if (!self._originMainLoop && eng.Director && eng.Director.prototype.mainLoop) {
                         self._originMainLoop = eng.Director.prototype.mainLoop;
                         eng.Director.prototype.mainLoop = function (dt: number) {
-                            self._currentReplayDrawCallCount = 0; // 起始重置计数
+                            self._currentReplayDrawCallCount = 0; // 起始重置計數
 
                             if (self._isActive && self._isCaptureEnabled) {
                                 self._currentFrame = {
@@ -229,7 +229,7 @@ export function initRenderDebugger() {
 
                             self._originMainLoop.call(this, dt);
 
-                            // 回读截屏 (在原本渲染循环刚完毕尚未交换走 Buffer 时提取)
+                            // 回讀截屏 (在原本渲染迴圈剛完畢尚未交換走 Buffer 時提取)
                             if (self._requestCaptureThisFrame) {
                                 self._requestCaptureThisFrame = false;
                                 try {
@@ -245,7 +245,7 @@ export function initRenderDebugger() {
                                         }
                                     }
                                 } catch (err) {
-                                    console.error("[RenderDebugger] 画布回读失败: ", err);
+                                    console.error("[RenderDebugger] 畫布回讀失敗: ", err);
                                 }
                             }
 
@@ -255,7 +255,7 @@ export function initRenderDebugger() {
                                     self._frames.shift();
                                 }
 
-                                // 节流发送快照 (500ms 一次)
+                                // 節流發送快照 (500ms 一次)
                                 const now = performance.now();
                                 if (!self._lastSnapshotSendTime || now - self._lastSnapshotSendTime > 500) {
                                     self._lastSnapshotSendTime = now;
@@ -266,7 +266,7 @@ export function initRenderDebugger() {
                                     if (window.__mcpInspector && window.__mcpInspector.sendRenderDebuggerPayload) {
                                         window.__mcpInspector.sendRenderDebuggerPayload(payload);
                                     } else {
-                                        // 兼容降级模式，由宿主主动拦截 console
+                                        // 相容降級模式，由宿主主動攔截 console
                                         Logger.debug(`[RenderDebugger]JSON_DATA:${JSON.stringify(payload)}`);
                                     }
                                 }
@@ -276,7 +276,7 @@ export function initRenderDebugger() {
                         };
                     }
 
-                    // 废弃对 pushRenderCommand 的旧版本粗粒度拦截（因为我们现在要在 draw 阶段与 checkBacth 中精确挂载 commands）
+                    // 廢棄對 pushRenderCommand 的舊版本粗粒度攔截（因為我們現在要在 draw 階段與 checkBacth 中精確掛載 commands）
                     /*
                     if (!self._originPushRenderCommand && eng.renderer) {
                         self._originPushRenderCommand = eng.renderer.pushRenderCommand;
@@ -288,7 +288,7 @@ export function initRenderDebugger() {
                     }
                     */
 
-                    // --- 3. flush 和 draw 钩子 (最终 DrawCall) ---
+                    // --- 3. flush 和 draw 鉤子 (最終 DrawCall) ---
                     if (eng.renderer && eng.renderer._batcher) {
                         if (!self._originBatcherFlush) {
                             self._originBatcherFlush = eng.renderer._batcher.flush;
@@ -303,7 +303,7 @@ export function initRenderDebugger() {
                                 }
                                 if (self._isActive && self._isCaptureEnabled && self._currentFrame) {
                                     self._isFlushingBatcher = false;
-                                    // 仅防守，交由具体的 execute/flush hook 清除较为保险，这里也可清
+                                    // 僅防守，交由具體的 execute/flush hook 清除較為保險，這裡也可清
                                     self._tempBatchesData = [];
                                 }
                                 return ret;
@@ -331,8 +331,8 @@ export function initRenderDebugger() {
                             self._originDeviceDraw = eng.gfx.Device.prototype.draw;
                             eng.gfx.Device.prototype.draw = function (primitiveType: number, indicesStart: number, indicesCount: number) {
 
-                                // 处理 CC 2.4 中底层重载调用 draw(start, count) 的边界情况
-                                let realPrimType = 4; // PT_TRIANGLES 默认为 4
+                                // 處理 CC 2.4 中底層重載呼叫 draw(start, count) 的邊界情況
+                                let realPrimType = 4; // PT_TRIANGLES 預設為 4
                                 let realIndCount = 0;
                                 if (arguments.length >= 3) {
                                     realPrimType = arguments[0];
@@ -341,17 +341,17 @@ export function initRenderDebugger() {
                                     realIndCount = arguments[1];
                                 }
 
-                                // 限制回放阶段的超量渲染
+                                // 限制回放階段的超量渲染
                                 if (self._replayLimit !== -1) {
                                     if (self._currentReplayDrawCallCount > self._replayLimit) {
                                         self._currentReplayDrawCallCount++;
-                                        return; // 跨阶物理抛弃渲染指令
+                                        return; // 跨階實體拋棄渲染指令
                                     }
                                 }
                                 if (self._isActive && self._isCaptureEnabled && self._currentFrame) {
                                     let activeCommands = [];
 
-                                    // 基于管线的分离式遍历与集中式消费特征：逐批次消费
+                                    // 基於管線的分離式遍歷與集中式消費特徵：逐批次消費
                                     if (self._tempBatchesData && self._tempBatchesData.length > 0) {
                                         activeCommands = self._tempBatchesData.shift() || [];
                                     }
@@ -360,7 +360,7 @@ export function initRenderDebugger() {
                                         activeCommands = self._pendingCommands;
                                         self._pendingCommands = [];
 
-                                        // 兜底策略：如果存在通过 ForwardRenderer._draw 直接派发的 item，解析其从属 Node
+                                        // 兜底策略：如果存在透過 ForwardRenderer._draw 直接派發的 item，解析其從屬 Node
                                         if (self._currentRenderItem && activeCommands.length === 0) {
                                             let nodeObj = self._currentRenderItem.node;
                                             if (!nodeObj && self._currentRenderItem.model) {
@@ -382,7 +382,7 @@ export function initRenderDebugger() {
                                         type: 'draw',
                                         primitiveType: realPrimType,
                                         indiceCount: realIndCount,
-                                        vertexCount: Math.floor(realIndCount / 1.5), // 粗略估算四边形的顶点数
+                                        vertexCount: Math.floor(realIndCount / 1.5), // 粗略估算四邊形的頂點數
                                         timestamp: performance.now(),
                                         commands: activeCommands
                                     });
@@ -399,7 +399,7 @@ export function initRenderDebugger() {
                     }
 
                     self._isActive = true;
-                    Logger.log("[RenderDebugger] MVP 探针已成功注入游戏内渲染管线 ✅");
+                    Logger.log("[RenderDebugger] MVP 探針已成功注入遊戲內渲染管線 ✅");
                 },
 
                 restoreHooks: function () {
@@ -447,7 +447,7 @@ export function initRenderDebugger() {
                     self._currentReplayDrawCallCount = 0;
                     self._currentMcpBatchIndex = 0;
                     self._isFlushingBatcher = false;
-                    Logger.log("[RenderDebugger] MVP 探针已安全撤出，游戏内归还原生管线 🛑");
+                    Logger.log("[RenderDebugger] MVP 探針已安全撤出，遊戲內歸還原生管線 🛑");
                 }
             };
 }

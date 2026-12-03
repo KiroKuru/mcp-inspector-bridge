@@ -53,7 +53,7 @@ export function useGameView(
                 if (__p4 && __p4.catch) __p4.catch(() => { });
             } catch (e) { }
         } else {
-            console.warn('[Bridge] 找不到 game-view，宏发送失败');
+            console.warn('[Bridge] 找不到 game-view，巨集發送失敗');
         }
     };
 
@@ -65,8 +65,8 @@ export function useGameView(
     }
 
     /**
-     * 检测 Web 平台 previewServer 是否已激活 /build/ 服务路由 (探针检测)
-     * 编辑器重启后，即使磁盘上有历史构建产物，也必须在当前会话中主动构建一次以启动 /build/ 的 Web 服务。
+     * 偵測 Web 平台 previewServer 是否已啟用 /build/ 服務路由 (探針偵測)
+     * 編輯器重啟後，即使磁碟上有歷史建置產物，也必須在目前工作階段中主動建置一次以啟動 /build/ 的 Web 服務。
      */
     const checkBuildPackageAvailable = async () => {
         const port = globalState.previewPort || 7456;
@@ -76,7 +76,7 @@ export function useGameView(
         ];
 
         let isServiceActive = false;
-        logBridge(`开始发送 HTTP 探针检测 Build Web 服务路由是否已被编辑器激活...`);
+        logBridge(`開始發送 HTTP 探針偵測 Build Web 服務路由是否已被編輯器啟用...`);
 
         for (const testUrl of testUrls) {
             try {
@@ -93,37 +93,37 @@ export function useGameView(
 
                     if (!isCannotGet && !isPreviewFallback && hasBuildSignature) {
                         isServiceActive = true;
-                        logBridge(`Build Web 服务路线确认已在端口 ${port} 上成功激活: ${testUrl}`);
+                        logBridge(`Build Web 服務路線確認已在連接埠 ${port} 上成功啟用: ${testUrl}`);
                         break;
                     } else {
-                        logBridge(`探针返回页面未包含有效 Build 签名 (isCannotGet: ${isCannotGet}, isPreviewFallback: ${isPreviewFallback}, hasBuildSignature: ${hasBuildSignature})`);
+                        logBridge(`探針回傳頁面未包含有效 Build 簽名 (isCannotGet: ${isCannotGet}, isPreviewFallback: ${isPreviewFallback}, hasBuildSignature: ${hasBuildSignature})`);
                     }
                 }
             } catch (e: any) {
-                logBridge(`Build Web 服务探针请求未响应: ${e.message}`);
+                logBridge(`Build Web 服務探針請求未回應: ${e.message}`);
             }
         }
 
         globalState.isBuildPackageFound = isServiceActive;
-        logBridge(`checkBuildPackageAvailable 最终判定结果 | Build Web 服务激活状态: ${globalState.isBuildPackageFound}`);
+        logBridge(`checkBuildPackageAvailable 最終判定結果 | Build Web 服務啟用狀態: ${globalState.isBuildPackageFound}`);
     };
 
     /**
-     * 刷新游戏视图
-     * 根据当前 runMode 动态计算 targetUrl 并设置 webviewSrc
+     * 重新整理遊戲視圖
+     * 根據目前 runMode 動態計算 targetUrl 並設定 webviewSrc
      */
     function refreshGame() {
-        logBridge(`refreshGame 触发 | 模式: ${globalState.runMode} | 场景激活: ${globalState.isEditorSceneActive} | 端口: ${globalState.previewPort}`);
+        logBridge(`refreshGame 觸發 | 模式: ${globalState.runMode} | 場景啟用: ${globalState.isEditorSceneActive} | 連接埠: ${globalState.previewPort}`);
         if (globalState.runMode === 'preview' && !globalState.isEditorSceneActive) {
-            warnBridge('预览模式下场景未激活，刷新操作暂被拦截以防报错。');
+            warnBridge('預覽模式下場景未啟用，重新整理操作暫被攔截以防報錯。');
             return;
         }
 
         const wv: any = gameView.value;
-        logBridge(`webview 实例状态: ${!!wv} | clientWidth: ${wv ? wv.clientWidth : 0} | clientHeight: ${wv ? wv.clientHeight : 0}`);
+        logBridge(`webview 實例狀態: ${!!wv} | clientWidth: ${wv ? wv.clientWidth : 0} | clientHeight: ${wv ? wv.clientHeight : 0}`);
 
         if (wv && (wv.clientWidth === 0 || wv.clientHeight === 0)) {
-            logBridge('面板处于后台或可见区域为零，已挂起并启动 300ms 自动重试...');
+            logBridge('面板處於背景或可見區域為零，已掛起並啟動 300ms 自動重試...');
             pendingRefresh = true;
             setTimeout(() => {
                 if (pendingRefresh) {
@@ -146,22 +146,22 @@ export function useGameView(
             targetUrl = globalState.customUrl;
         }
 
-        logBridge(`更新 webviewSrc 为: ${targetUrl}`);
+        logBridge(`更新 webviewSrc 為: ${targetUrl}`);
         globalState.webviewSrc = targetUrl;
         if (wv) {
             try {
                 if (isWebviewDomReady && typeof wv.loadURL === 'function') {
-                    logBridge(`调用 wv.loadURL(${targetUrl})`);
+                    logBridge(`呼叫 wv.loadURL(${targetUrl})`);
                     wv.loadURL(targetUrl);
                 } else if (typeof wv.reload === 'function' && wv.src === targetUrl) {
-                    logBridge('调用 wv.reload()');
+                    logBridge('呼叫 wv.reload()');
                     wv.reload();
                 } else {
-                    logBridge(`安全赋值 wv.src = ${targetUrl}`);
+                    logBridge(`安全指派 wv.src = ${targetUrl}`);
                     wv.src = targetUrl;
                 }
             } catch (e: any) {
-                warnBridge('执行 webview 加载出现异常:', e.message);
+                warnBridge('執行 webview 載入出現異常:', e.message);
                 try { wv.src = targetUrl; } catch (err) {}
             }
         }
@@ -169,11 +169,11 @@ export function useGameView(
 
     let modeSwitchTimer: any = null;
     /**
-     * 切换运行模式 (带有 300ms 防抖重置与 500ms 完成保护)
-     * @param newMode 目标运行模式 ('preview' | 'build' | 'custom')
+     * 切換執行模式 (帶有 300ms 防抖重置與 500ms 完成保護)
+     * @param newMode 目標執行模式 ('preview' | 'build' | 'custom')
      */
     const switchRunMode = (newMode: 'preview' | 'build' | 'custom') => {
-        logBridge(`switchRunMode 触发 | 目标模式: ${newMode}`);
+        logBridge(`switchRunMode 觸發 | 目標模式: ${newMode}`);
         globalState.isSwitchingMode = true;
         globalState.runMode = newMode;
         globalState.nodeTree = null;
@@ -206,10 +206,10 @@ export function useGameView(
     const takeScreenshot = () => {
         const wv: any = gameView.value;
         if (!wv) {
-            console.warn('[Bridge] 找不到 game-view，截图失败');
+            console.warn('[Bridge] 找不到 game-view，截圖失敗');
             return;
         }
-        // 深拷贝：Vue reactive Proxy 对象无法通过 Electron IPC 结构化克隆传递
+        // 深拷貝：Vue reactive Proxy 物件無法透過 Electron IPC 結構化複製傳遞
         const rawDr = globalState.cocosInfo?.designResolution;
         const dr = (rawDr && rawDr.width) ? { width: Number(rawDr.width), height: Number(rawDr.height) } : { width: 0, height: 0 };
         if (typeof Editor !== 'undefined') {
@@ -285,7 +285,7 @@ export function useGameView(
     const startRecord = () => {
         const wv: any = gameView.value;
         if (!wv) {
-            console.warn('[Bridge] 找不到 game-view，录屏失败');
+            console.warn('[Bridge] 找不到 game-view，錄影失敗');
             return;
         }
         recordStartTime = Date.now();
@@ -354,7 +354,7 @@ export function useGameView(
                 if (targetFormat === 'mp4') {
                     Editor.Ipc.sendToMain('mcp-inspector-bridge:show-save-video-dialog', { ext: 'mp4' }, (err: any, result: any) => {
                         if (err) {
-                            Editor.warn('[Record] 弹出保存框失败:', err.message || err);
+                            Editor.warn('[Record] 彈出儲存框失敗:', err.message || err);
                             return;
                         }
                         if (result && !result.canceled && result.filePath) {
@@ -368,9 +368,9 @@ export function useGameView(
                                     try {
                                         const fs = require('fs');
                                         fs.writeFileSync(webmPath, Buffer.from(fixedBuffer));
-                                        Editor.warn('[Record] 未检测到本地或系统安装的 FFmpeg 命令行工具（在插件根目录 bin/win32/ffmpeg.exe 亦未找到），无法自动转为 MP4。已将录像保存为进度条和寻道完美修复的 WebM 视频：', webmPath);
+                                        Editor.warn('[Record] 未偵測到本機或系統安裝的 FFmpeg 命令列工具（在插件根目錄 bin/win32/ffmpeg.exe 亦未找到），無法自動轉為 MP4。已將錄影儲存為進度條和尋道完美修復的 WebM 影片：', webmPath);
                                     } catch (e: any) {
-                                        Editor.warn('[Record] 写入本地视频失败:', e.message);
+                                        Editor.warn('[Record] 寫入本機影片失敗:', e.message);
                                     }
                                 } else {
                                     const fs = require('fs');
@@ -385,11 +385,11 @@ export function useGameView(
                                             
                                         const fps = globalState.recordFps || 30;
                                         
-                                        // 尝试 1: 使用 libx264 编码器 (H.264)
+                                        // 嘗試 1: 使用 libx264 編碼器 (H.264)
                                         const cmdX264 = ffmpegCmd(`-vf "fps=${fps}" -c:v libx264 -pix_fmt yuv420p`);
                                         exec(cmdX264, (errX264: any) => {
                                             if (errX264) {
-                                                // 尝试 2: 使用 FFmpeg 内置的原生 mpeg4 编码器
+                                                // 嘗試 2: 使用 FFmpeg 內建的原生 mpeg4 編碼器
                                                 const cmdMpeg4 = ffmpegCmd(`-vf "fps=${fps}" -c:v mpeg4 -q:v 3 -pix_fmt yuv420p`);
                                                 exec(cmdMpeg4, (errMpeg4: any) => {
                                                     try { fs.unlinkSync(tempWebmPath); } catch (e) {}
@@ -397,22 +397,22 @@ export function useGameView(
                                                         const webmPath = result.filePath.replace(/\.mp4$/i, '.webm');
                                                         try {
                                                             fs.writeFileSync(webmPath, Buffer.from(fixedBuffer));
-                                                            Editor.warn('[Record] FFmpeg 转换 MP4 失败，已保存为已修复 WebM 格式。错误信息：', errMpeg4.message);
+                                                            Editor.warn('[Record] FFmpeg 轉換 MP4 失敗，已儲存為已修復 WebM 格式。錯誤資訊：', errMpeg4.message);
                                                         } catch (e: any) {
-                                                            Editor.warn('[Record] 写入本地视频失败:', e.message);
+                                                            Editor.warn('[Record] 寫入本機影片失敗:', e.message);
                                                         }
                                                     } else {
-                                                        Editor.log('录屏文件已保存到:', result.filePath);
+                                                        Editor.log('錄影檔案已儲存到:', result.filePath);
                                                     }
                                                 });
                                             } else {
                                                 try { fs.unlinkSync(tempWebmPath); } catch (e) {}
-                                                Editor.log('录屏文件已保存到:', result.filePath);
+                                                Editor.log('錄影檔案已儲存到:', result.filePath);
                                             }
                                         });
                                     } catch (e: any) {
                                         try { fs.unlinkSync(tempWebmPath); } catch (err) {}
-                                        Editor.warn('[Record] 写入临时文件失败:', e.message);
+                                        Editor.warn('[Record] 寫入暫存檔案失敗:', e.message);
                                     }
                                 }
                             });
@@ -421,16 +421,16 @@ export function useGameView(
                 } else {
                     Editor.Ipc.sendToMain('mcp-inspector-bridge:show-save-video-dialog', { ext: 'webm' }, (err: any, result: any) => {
                         if (err) {
-                            Editor.warn('[Record] 弹出保存框失败:', err.message || err);
+                            Editor.warn('[Record] 彈出儲存框失敗:', err.message || err);
                             return;
                         }
                         if (result && !result.canceled && result.filePath) {
                             try {
                                 const fs = require('fs');
                                 fs.writeFileSync(result.filePath, Buffer.from(fixedBuffer));
-                                Editor.log('录屏文件已保存到:', result.filePath);
+                                Editor.log('錄影檔案已儲存到:', result.filePath);
                             } catch (e: any) {
-                                Editor.warn('[Record] 写入本地视频失败:', e.message);
+                                Editor.warn('[Record] 寫入本機影片失敗:', e.message);
                             }
                         }
                     });
@@ -469,11 +469,11 @@ export function useGameView(
                         const timeoutId = setTimeout(() => controller.abort(), 800);
                         await fetch(`http://localhost:${p}/settings.js`, { mode: 'no-cors', signal: controller.signal });
                         clearTimeout(timeoutId);
-                        console.log(`[Bridge] 成功嗅探到当前真正活跃的预览服务器端口: ${p}`);
+                        console.log(`[Bridge] 成功嗅探到目前真正活躍的預覽伺服器連接埠: ${p}`);
                         return p;
                     } catch (e) { }
                 }
-                console.warn(`[Bridge] 端口自增探针测底失败，被迫退回起始分配端口: ${startPort}`);
+                console.warn(`[Bridge] 連接埠自增探針測底失敗，被迫退回起始分配連接埠: ${startPort}`);
                 return startPort;
             };
 
@@ -612,7 +612,7 @@ export function useGameView(
                         if (result) {
                             if (!globalState.isFallbackMode) {
                                 if (typeof Editor !== 'undefined') {
-                                    Editor.warn('[Bridge] 探针 IPC 通道超时，自动切入降级轮询模式 (Fallback Active)');
+                                    Editor.warn('[Bridge] 探針 IPC 通道逾時，自動切入降級輪詢模式 (Fallback Active)');
                                 }
                                 globalState.isFallbackMode = true;
                             }
@@ -628,7 +628,7 @@ export function useGameView(
                                     globalState.cocosInfo.physics = parsed.env.physics;
                                     globalState.cocosInfo.collision = parsed.env.collision;
                                     
-                                    // 保证向下兼容的 fallback
+                                    // 保證向下相容的 fallback
                                     if (parsed.env.dynamicAtlas && parsed.env.dynamicAtlas.atlasCount !== undefined) {
                                         globalState.cocosInfo.dynamicAtlas.atlasCount = parsed.env.dynamicAtlas.atlasCount;
                                     }
@@ -653,7 +653,7 @@ export function useGameView(
                     if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
                         if (pendingRefresh) {
                             pendingRefresh = false;
-                            console.log('[Bridge] 【防黑屏机制】面板恢复有效视窗尺寸，执行此前拦截的挂起刷新...');
+                            console.log('[Bridge] 【防黑屏機制】面板恢復有效視窗尺寸，執行此前攔截的掛起重新整理...');
                             refreshGame();
                         }
                     }
@@ -706,7 +706,7 @@ export function useGameView(
                         globalState.cocosInfo = event.args[0];
                     }
                     setTimeout(() => {
-                        // 强制关闭引擎内置 stats（改用插件叠加框展示）
+                        // 強制關閉引擎內建 stats（改用插件疊加框展示）
                         try {
                             const __wv: any = gameView.value;
                             if (__wv) {
@@ -715,11 +715,11 @@ export function useGameView(
                                         if (window.cc && window.cc.debug && typeof window.cc.debug.setDisplayStats === 'function') {
                                             window.cc.debug.setDisplayStats(false);
                                         }
-                                    } catch (e) { /* 引擎未完全初始化，静默跳过 */ }
+                                    } catch (e) { /* 引擎未完全初始化，靜默跳過 */ }
                                 `).catch(() => {});
                             }
                         } catch (e) {}
-                        // 若叠加框已开启但轮询因 webview 未就绪而失败，此时重试
+                        // 若疊加框已開啟但輪詢因 webview 未就緒而失敗，此時重試
                         if (isShowFPS.value) {
                             onStartPolling?.();
                         }
@@ -769,12 +769,12 @@ export function useGameView(
                             if (typeof locateAndExpandNode === 'function') {
                                 locateAndExpandNode(uuid);
                             } else {
-                                // 兜底降级处理：未注入定位函数时保持原内联逻辑
+                                // 兜底降級處理：未注入定位函式時保持原內聯邏輯
                                 const nt: any = nodeTreeRef.value;
                                 if (nt && typeof nt.expandToNode === 'function') {
                                     const success = nt.expandToNode(uuid);
                                     if (!success) {
-                                        console.warn(`[Bridge] 节点树缓存中未找到节点(UUID: ${uuid})，启用属性兜底同步`);
+                                        console.warn(`[Bridge] 節點樹快取中未找到節點(UUID: ${uuid})，啟用屬性兜底同步`);
                                         onNodeSelectFallback({ id: uuid }, true);
                                         
                                         try {
@@ -808,7 +808,7 @@ export function useGameView(
                     if (typeof Editor !== 'undefined') Editor.log('[Record] ' + event.args[0]);
                 } else if (event.channel === 'record-error') {
                     isRecording.value = false;
-                    if (typeof Editor !== 'undefined') Editor.warn('[Record] 底层录屏发生异常: ' + event.args[0]);
+                    if (typeof Editor !== 'undefined') Editor.warn('[Record] 底層錄影發生異常: ' + event.args[0]);
                 } else if (event.channel === 'record-complete') {
                     isRecording.value = false;
                     if (event.args[0]) {
@@ -844,42 +844,42 @@ export function useGameView(
             }) as EventListener);
 
             gameViewDynamic.addEventListener('did-start-loading', () => {
-                logBridge('webview 开始加载 (did-start-loading)...');
+                logBridge('webview 開始載入 (did-start-loading)...');
                 isRecording.value = false;
             });
 
             gameViewDynamic.addEventListener('did-finish-load', () => {
-                logBridge('webview 完成加载 (did-finish-load)');
+                logBridge('webview 完成載入 (did-finish-load)');
             });
 
             gameViewDynamic.addEventListener('did-fail-load', (e: any) => {
-                warnBridge(`webview 加载失败 (did-fail-load): code=${e.errorCode}, desc=${e.errorDescription}, url=${e.validatedURL}`);
+                warnBridge(`webview 載入失敗 (did-fail-load): code=${e.errorCode}, desc=${e.errorDescription}, url=${e.validatedURL}`);
             });
 
             gameViewDynamic.addEventListener('did-navigate', (e: any) => {
-                logBridge(`webview 页面导航至: ${e.url}`);
+                logBridge(`webview 頁面導航至: ${e.url}`);
             });
 
             gameViewDynamic.addEventListener('dom-ready', () => {
                 isWebviewDomReady = true;
-                logBridge('webview DOM 就绪 (dom-ready)');
+                logBridge('webview DOM 就緒 (dom-ready)');
                 if (isAudioMuted.value && typeof gameViewDynamic.setAudioMuted === 'function') {
                     try { gameViewDynamic.setAudioMuted(isAudioMuted.value); } catch (e) { }
                 }
                 executeMacro(isAudioMuted.value ? 'mute:true' : 'mute:false');
 
-                // 强制关闭引擎内置 stats
+                // 強制關閉引擎內建 stats
                 try {
                     gameViewDynamic.executeJavaScript(`
                         try {
                             if (window.cc && window.cc.debug && typeof window.cc.debug.setDisplayStats === 'function') {
                                 window.cc.debug.setDisplayStats(false);
                             }
-                        } catch (e) { /* 引擎未完全初始化，静默跳过 */ }
+                        } catch (e) { /* 引擎未完全初始化，靜默跳過 */ }
                     `).catch(() => {});
                 } catch (e) {}
 
-                // 若叠加框在 webview 就绪前已开启，补启动轮询
+                // 若疊加框在 webview 就緒前已開啟，補啟動輪詢
                 if (isShowFPS.value) {
                     onStartPolling?.();
                 }
@@ -913,7 +913,7 @@ export function useGameView(
                 setTimeout(() => {
                     if (!globalState.cocosInfo && globalState.webviewSrc && globalState.webviewSrc.includes('localhost:')) {
                         if (typeof Editor !== 'undefined') {
-                            Editor.warn('[Bridge] 5 秒超时：探针握手仍未收到，启动降级轮询');
+                            Editor.warn('[Bridge] 5 秒逾時：探針握手仍未收到，啟動降級輪詢');
                         }
                         startFallbackPolling();
                     }

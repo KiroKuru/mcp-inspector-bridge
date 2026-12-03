@@ -2,13 +2,13 @@ const { ref } = require('vue');
 
 export function useTabs() {
     const baseTabsTemplate = [
-        { id: 0, name: '节点树', icon: '🌲' },
-        { id: 1, name: '开发者工具', icon: '🛠' },
-        { id: 4, name: '性能分析', icon: '💡' },
-        { id: 5, name: '渲染诊断', icon: '🔮' },
-        { id: 2, name: 'Cocos信息', icon: 'ℹ️' },
-        { id: 3, name: '扩展', icon: '🔌' },
-        { id: 6, name: '设置', icon: '⚙️' }
+        { id: 0, name: '節點樹', icon: '🌲' },
+        { id: 1, name: '開發者工具', icon: '🛠' },
+        { id: 4, name: '效能分析', icon: '💡' },
+        { id: 5, name: '渲染診斷', icon: '🔮' },
+        { id: 2, name: 'Cocos資訊', icon: 'ℹ️' },
+        { id: 3, name: '擴充', icon: '🔌' },
+        { id: 6, name: '設定', icon: '⚙️' }
     ];
 
     const loadTabsOrder = () => {

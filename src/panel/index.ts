@@ -14,7 +14,7 @@ const { MemoryTimeline } = req('./components/MemoryTimeline');
 const { ShaderTextureDetail } = req('./components/ShaderTextureDetail');
 const { useScriptSystem } = req('./composables/useScriptSystem');
 
-// 模块级引用，供 messages handlers 访问
+// 模組級引用，供 messages handlers 存取
 let _scriptSystem: any = null;
 let _refreshGameFn: (() => void) | null = null;
 let _gameViewSystem: any = null;
@@ -56,7 +56,7 @@ module.exports = Editor.Panel.extend({
                     const activeSettingSubTab = ref('appearance' as 'appearance' | 'network-mcp' | 'media-res' | 'logs-diag');
                     const wrapperSize = ref({ width: 0, height: 0 });
 
-                    // 代理相关状态 (Proxy Config State)
+                    // 代理相關狀態 (Proxy Config State)
                     const showProxyModal = ref(false);
                     const proxyForm = reactive({
                         mode: 'system', // 'system' | 'direct' | 'custom'
@@ -101,7 +101,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 绘制调用颜色：< 50 绿色，< 150 橙色，>= 150 红色
+                // 繪製呼叫顏色：< 50 綠色，< 150 橙色，>= 150 紅色
                 const statsDrawCallColor = computed(() => {
                     const dc = globalState.profiler.tick.drawCall;
                     if (dc < 50) return '#4caf50';
@@ -109,7 +109,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 逻辑耗时颜色：< 5ms 绿色，< 15ms 橙色，>= 15ms 红色
+                // 邏輯耗時顏色：< 5ms 綠色，< 15ms 橙色，>= 15ms 紅色
                 const statsLogicTimeColor = computed(() => {
                     const t = globalState.profiler.tick.logicTime;
                     if (t < 5) return '#4caf50';
@@ -117,7 +117,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 渲染耗时颜色：< 5ms 绿色，< 15ms 橙色，>= 15ms 红色
+                // 渲染耗時顏色：< 5ms 綠色，< 15ms 橙色，>= 15ms 紅色
                 const statsRenderTimeColor = computed(() => {
                     const t = globalState.profiler.tick.renderTime;
                     if (t < 5) return '#4caf50';
@@ -125,21 +125,21 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 物理耗时颜色：< 2ms 绿色，< 8ms 橙色，>= 8ms 红色
+                // 物理耗時顏色：< 2ms 綠色，< 8ms 橙色，>= 8ms 紅色
                 const statsPhysicsTimeColor = computed(() => {
                     const t = globalState.profiler.tick.physicsTime;
-                    if (t === 0) return '#666'; // 未启用
+                    if (t === 0) return '#666'; // 未啟用
                     if (t < 2) return '#4caf50';
                     if (t < 8) return '#ff9800';
                     return '#f44336';
                 });
 
-                // 是否启用了物理系统
+                // 是否啟用了物理系統
                 const isPhysicsEnabled = computed(() => {
                     return globalState.profiler.tick.physicsTime > 0;
                 });
 
-                // 着色器切换颜色：< 30 绿色，< 80 橙色，>= 80 红色
+                // 著色器切換顏色：< 30 綠色，< 80 橙色，>= 80 紅色
                 const statsShaderSwColor = computed(() => {
                     const s = globalState.profiler.tick.shaderSwitches;
                     if (s < 30) return '#4caf50';
@@ -147,7 +147,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 纹理绑定颜色：< 50 绿色，< 120 橙色，>= 120 红色
+                // 紋理綁定顏色：< 50 綠色，< 120 橙色，>= 120 紅色
                 const statsTexBindsColor = computed(() => {
                     const t = globalState.profiler.tick.textureBinds;
                     if (t < 50) return '#4caf50';
@@ -155,7 +155,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 顶点数颜色：< 50000 绿色，< 150000 橙色，>= 150000 红色
+                // 頂點數顏色：< 50000 綠色，< 150000 橙色，>= 150000 紅色
                 const statsVertsColor = computed(() => {
                     const v = globalState.profiler.tick.vertices;
                     if (v < 50000) return '#4caf50';
@@ -163,7 +163,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // 三角面颜色：< 30000 绿色，< 100000 橙色，>= 100000 红色
+                // 三角面顏色：< 30000 綠色，< 100000 橙色，>= 100000 紅色
                 const statsTrisColor = computed(() => {
                     const t = globalState.profiler.tick.triangles;
                     if (t < 30000) return '#4caf50';
@@ -171,7 +171,7 @@ module.exports = Editor.Panel.extend({
                     return '#f44336';
                 });
 
-                // JS Heap 使用率颜色
+                // JS Heap 使用率顏色
                 const statsJsHeapColor = computed(() => {
                     const used = globalState.profiler.tick.jsHeapUsed;
                     const total = globalState.profiler.tick.jsHeapTotal;
@@ -198,7 +198,7 @@ module.exports = Editor.Panel.extend({
 
                 const devToolsSystem = useDevTools(globalState, gameView, devtoolsView, activeTab, layoutSystem.rightPanelWidth);
 
-                // --- 用户脚本系统 ---
+                // --- 使用者腳本系統 ---
                 const registeredScriptTools: Map<string, any> = new Map();
                 const registerMcpToolFn = (toolDef: any) => {
                     registeredScriptTools.set(toolDef.name, toolDef);
@@ -222,21 +222,21 @@ module.exports = Editor.Panel.extend({
                 const openScriptEditor = (fileName?: string, content?: string) => {
                     globalState.scriptEditorFileName = fileName || '';
                     globalState.scriptEditorContent = content || `// ==McpScript==
-// @name        新脚本
+// @name        新腳本
 // @version     1.0.0
-// @description 脚本描述
+// @description 腳本描述
 // @author      作者
 // @grant       input_simulation
 // ==/McpScript==
 
-mcp.log('脚本已加载');
+mcp.log('腳本已載入');
 `;
                     globalState.scriptEditorVisible = true;
                 };
 
                 const saveScriptEditor = () => {
                     if (!globalState.scriptEditorFileName) {
-                        if (typeof Editor !== 'undefined') Editor.log('[Script] 请先输入文件名');
+                        if (typeof Editor !== 'undefined') Editor.log('[Script] 請先輸入檔名');
                         return;
                     }
                     let fn = globalState.scriptEditorFileName;
@@ -250,7 +250,7 @@ mcp.log('脚本已加载');
 
                     const nameMatch = globalState.scriptEditorContent.match(/\/\/\s*@name\s+(.+)/);
                     if (!nameMatch || !nameMatch[1].trim()) {
-                        if (typeof Editor !== 'undefined') Editor.warn('[Script] @name 为必填字段，请在脚本中填写后保存');
+                        if (typeof Editor !== 'undefined') Editor.warn('[Script] @name 為必填欄位，請在腳本中填寫後儲存');
                         return;
                     }
 
@@ -312,7 +312,7 @@ mcp.log('脚本已加载');
                                     openScriptEditor(fileName, data.content);
                                 } else if (data && data.error) {
                                     if (typeof Editor !== 'undefined') {
-                                        Editor.warn(`[Script] 读取脚本文件失败: ${data.error}`);
+                                        Editor.warn(`[Script] 讀取腳本檔案失敗: ${data.error}`);
                                     }
                                 }
                             });
@@ -340,7 +340,7 @@ mcp.log('脚本已加载');
                         const ch = code[i];
                         const rest = code.slice(i);
 
-                        // McpScript 标记行 (// ==McpScript== 或 // ==/McpScript==)
+                        // McpScript 標記行 (// ==McpScript== 或 // ==/McpScript==)
                         if (ch === '/' && code[i + 1] === '/' && /\s*==\/?McpScript==/.test(code.slice(i + 2, i + 20))) {
                             const eol = code.indexOf('\n', i);
                             const end = eol === -1 ? len : eol;
@@ -358,7 +358,7 @@ mcp.log('脚本已加载');
                             continue;
                         }
 
-                        // 单行注释 //
+                        // 單行註解 //
                         if (ch === '/' && code[i + 1] === '/') {
                             const eol = code.indexOf('\n', i);
                             const end = eol === -1 ? len : eol;
@@ -367,7 +367,7 @@ mcp.log('脚本已加载');
                             continue;
                         }
 
-                        // 多行注释 /* */
+                        // 多行註解 /* */
                         if (ch === '/' && code[i + 1] === '*') {
                             const closeIdx = code.indexOf('*/', i + 2);
                             const end = closeIdx === -1 ? len : closeIdx + 2;
@@ -376,14 +376,14 @@ mcp.log('脚本已加载');
                             continue;
                         }
 
-                        // 模板字面量 `` (支持 ${} 内嵌)
+                        // 樣板字面量 `` (支援 ${} 內嵌)
                         if (ch === '`') {
                             let j = i + 1;
                             while (j < len) {
                                 if (code[j] === '\\') { j += 2; continue; }
                                 if (code[j] === '`') { j++; break; }
                                 if (code[j] === '$' && code[j + 1] === '{') {
-                                    // 找到 } 闭合
+                                    // 找到 } 閉合
                                     let depth = 1;
                                     j += 2;
                                     while (j < len && depth > 0) {
@@ -400,7 +400,7 @@ mcp.log('脚本已加载');
                             continue;
                         }
 
-                        // 字符串 '' 或 ""
+                        // 字串 '' 或 ""
                         if (ch === "'" || ch === '"') {
                             let j = i + 1;
                             while (j < len) {
@@ -413,7 +413,7 @@ mcp.log('脚本已加载');
                             continue;
                         }
 
-                        // 数字
+                        // 數字
                         if (/\d/.test(ch) && (i === 0 || /[\s,;=({[+\-*/%!&|^~<>?:]/.test(code[i - 1]))) {
                             const m = rest.match(/^(\d+\.?\d*(?:[eE][+-]?\d+)?)/);
                             if (m) {
@@ -423,7 +423,7 @@ mcp.log('脚本已加载');
                             }
                         }
 
-                        // 标识符 / 关键词
+                        // 識別碼 / 關鍵字
                         if (/[a-zA-Z_$]/.test(ch)) {
                             const m = rest.match(/^([a-zA-Z_$][\w$]*)/);
                             if (m) {
@@ -438,7 +438,7 @@ mcp.log('脚本已加载');
                             }
                         }
 
-                        // 默认
+                        // 預設
                         out += escapeHtml(ch);
                         i++;
                     }
@@ -447,7 +447,7 @@ mcp.log('脚本已加载');
                 };
 
                 const highlightedScriptContent = computed(() => highlightJs(globalState.scriptEditorContent));
-                // --- 用户脚本系统结束 ---
+                // --- 使用者腳本系統結束 ---
 
                 const electron = require('electron');
                 const savedScale = window.localStorage.getItem('mcp-ui-scale');
@@ -523,7 +523,7 @@ mcp.log('脚本已加载');
                             console.log('[MCP Inspector] -> Executing scale:', newVal, '| target:', !!panelAppElement);
                         }
                         
-                        // 直接通过插件生命周期的 this.$app 句柄施加原生缩放设置，突破 Shadow DOM 与 Vue 挂载盲区。
+                        // 直接透過插件生命週期的 this.$app 控制代碼施加原生縮放設定，突破 Shadow DOM 與 Vue 掛載盲區。
                         if (panelAppElement) {
                             panelAppElement.style.zoom = newVal.toString();
                         }
@@ -564,7 +564,7 @@ mcp.log('脚本已加载');
                         panelAppElement.style.setProperty('--base-font-size', globalState.baseFontSize + 'px');
                     }
 
-                    // 从 LocalStorage 恢复代理配置并发送至主进程
+                    // 從 LocalStorage 恢復代理設定並發送至主行程
                     try {
                         const savedProxy = window.localStorage.getItem('mcp_webview_proxy_config');
                         if (savedProxy) {
@@ -584,7 +584,7 @@ mcp.log('脚本已加载');
                             }
                         }
                     } catch (e) {
-                        console.warn('[Proxy] 读取本地代理配置失败:', e);
+                        console.warn('[Proxy] 讀取本地代理設定失敗:', e);
                     }
                     
                     window.addEventListener('mcp-status-changed', ((e: CustomEvent) => {
@@ -601,7 +601,7 @@ mcp.log('脚本已加载');
                         refreshMcpClients();
                         fetchMcpPayload();
 
-                        // 恢复已安装的用户脚本
+                        // 恢復已安裝的使用者腳本
                         Editor.Ipc.sendToMain('mcp-inspector-bridge:script-list-files', {}, (e3: any, files: any[]) => {
                             if (files && Array.isArray(files)) {
                                 let loaded = 0;
@@ -664,15 +664,15 @@ mcp.log('脚本已加载');
                     if (typeof Editor !== 'undefined') {
                         Editor.Ipc.sendToMain('mcp-inspector-bridge:mcp-inject-client', clientId, (err: any, log: string) => {
                             if (err) {
-                                showMcpToast("写入由于主进程故障失败: " + err.message);
+                                showMcpToast("寫入由於主行程故障失敗: " + err.message);
                             } else {
                                 showMcpToast(log);
                             }
-                            // Inject完成之后由于可能更新了其它依赖状态，执行一次重新拉取
+                            // Inject完成之後由於可能更新了其他依賴狀態，執行一次重新拉取
                             refreshMcpClients();
                         });
                     } else {
-                        showMcpToast("请在 Cocos Editor 环境中使用。");
+                        showMcpToast("請在 Cocos Editor 環境中使用。");
                         globalState.mcpScanning = false;
                     }
                 };
@@ -680,9 +680,9 @@ mcp.log('脚本已加载');
                 const copyMcpPayload = () => {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(globalState.mcpPayload).then(() => {
-                            showMcpToast("已复制配置文本至剪贴板。");
+                            showMcpToast("已複製設定文字至剪貼簿。");
                         }).catch(e => {
-                            showMcpToast("复制失败: " + e);
+                            showMcpToast("複製失敗: " + e);
                         });
                     } else {
                         const textArea = document.createElement("textarea");
@@ -691,9 +691,9 @@ mcp.log('脚本已加载');
                         textArea.select();
                         try {
                             document.execCommand('copy');
-                            showMcpToast("已复制配置文本至剪贴板(Fallback)。");
+                            showMcpToast("已複製設定文字至剪貼簿(Fallback)。");
                         } catch (err: any) {
-                            showMcpToast("复制失败(Fallback): " + err);
+                            showMcpToast("複製失敗(Fallback): " + err);
                         }
                         document.body.removeChild(textArea);
                     }
@@ -710,7 +710,7 @@ mcp.log('脚本已加载');
                         try { document.execCommand('copy'); } catch (err) {}
                         document.body.removeChild(textArea);
                     }
-                    showMcpToast("已复制路径至剪贴板。");
+                    showMcpToast("已複製路徑至剪貼簿。");
                 }
 
                 const isAtlasModalOpen = ref(false);
@@ -733,7 +733,7 @@ mcp.log('脚本已加载');
                         return;
                     }
                     isCapturingAtlas.value = true;
-                    showMcpToast("开始提取图集缓冲...");
+                    showMcpToast("開始提取圖集緩衝...");
                     
 
                     const wv: any = gameView.value;
@@ -742,7 +742,7 @@ mcp.log('脚本已加载');
                         const extractCode = `
                             function __mcpExtractAtlases() {
                                 try {
-                                    if(!window.cc || !cc.dynamicAtlasManager) return JSON.stringify({error: "引擎对象不存在"});
+                                    if(!window.cc || !cc.dynamicAtlasManager) return JSON.stringify({error: "引擎物件不存在"});
                                     
                                     // Hack: We cannot access the closure variables directly.
                                     // But the engine's showDebug(true) will create a node DYNAMIC_ATLAS_DEBUG_NODE
@@ -753,7 +753,7 @@ mcp.log('脚本已加载');
                                     var dbgNode = scene && scene.getChildByName("DYNAMIC_ATLAS_DEBUG_NODE");
                                     if (!dbgNode) {
                                         if (cc.dynamicAtlasManager.showDebug) cc.dynamicAtlasManager.showDebug(false);
-                                        return JSON.stringify({error: "目前还没有动态图集产生"});
+                                        return JSON.stringify({error: "目前還沒有動態圖集產生"});
                                     }
                                     
                                     // find CONTENT node
@@ -762,7 +762,7 @@ mcp.log('脚本已加载');
 
                                     if (!content || !content.children || content.children.length === 0) {
                                         cc.dynamicAtlasManager.showDebug(false);
-                                        return JSON.stringify({error: "目前还没有动态图集产生"});
+                                        return JSON.stringify({error: "目前還沒有動態圖集產生"});
                                     }
                                     
                                     function readTexture(texture) {
@@ -817,13 +817,13 @@ mcp.log('脚本已加载');
                                         }
                                     }
                                     
-                                    // 提取完毕，立即销毁调试节点以保持侵入零污染
+                                    // 提取完畢，立即銷毀除錯節點以保持侵入零污染
                                     cc.dynamicAtlasManager.showDebug(false);
                                     
-                                    if(results.length === 0) return JSON.stringify({error: "已拦截引擎DOM但底层的 WebGL 解析不可用"});
+                                    if(results.length === 0) return JSON.stringify({error: "已攔截引擎DOM但底層的 WebGL 解析不可用"});
                                     return JSON.stringify(results);
                                 } catch(e) {
-                                    return JSON.stringify({error: "引擎内执行报错: " + e.stack});
+                                    return JSON.stringify({error: "引擎內執行報錯: " + e.stack});
                                 }
                             }
                             __mcpExtractAtlases();
@@ -831,8 +831,8 @@ mcp.log('脚本已加载');
 
                         let timeoutId = setTimeout(() => {
                             isCapturingAtlas.value = false;
-                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 提取耗时过长，内存通讯阻塞");
-                            showMcpToast("提取由于超时被中止");
+                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 提取耗時過長，記憶體通訊阻塞");
+                            showMcpToast("提取由於逾時被中止");
                         }, 4000);
 
                         try {
@@ -846,30 +846,30 @@ mcp.log('脚本已加载');
                                     try {
                                         const res = (typeof resStr === 'string') ? JSON.parse(resStr) : resStr;
                                         if(res && res.error) {
-                                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 提取图集失败: " + res.error);
-                                            showMcpToast("提取图集失败: " + res.error);
+                                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 提取圖集失敗: " + res.error);
+                                            showMcpToast("提取圖集失敗: " + res.error);
                                             return;
                                         }
                                         if(Array.isArray(res)) {
-                                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 成功提取图集数量: " + res.length);
+                                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 成功提取圖集數量: " + res.length);
                                             atlasImages.value = res.filter(Boolean);
                                             selectedAtlasIndex.value = 0;
                                             isAtlasModalOpen.value = true;
                                         } else {
-                                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 未能识别的图集数据格式: " + typeof res);
+                                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] 未能識別的圖集資料格式: " + typeof res);
                                         }
                                     } catch (e: any) {
-                                        if (typeof Editor !== 'undefined') Editor.log("[Bridge] 解析失败: " + e.message);
+                                        if (typeof Editor !== 'undefined') Editor.log("[Bridge] 解析失敗: " + e.message);
                                     }
                                 }).catch((err: any) => {
                                     clearTimeout(timeoutId);
                                     isCapturingAtlas.value = false;
-                                    if (typeof Editor !== 'undefined') Editor.log("[Bridge] Webview 注入发生底层错误: " + err);
+                                    if (typeof Editor !== 'undefined') Editor.log("[Bridge] Webview 注入發生底層錯誤: " + err);
                                 });
                         } catch(syncErr: any) {
                             clearTimeout(timeoutId);
                             isCapturingAtlas.value = false;
-                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] executeJavaScript 同步调用崩溃: " + syncErr);
+                            if (typeof Editor !== 'undefined') Editor.log("[Bridge] executeJavaScript 同步呼叫崩潰: " + syncErr);
                         }
                     } else {
                         isCapturingAtlas.value = false;
@@ -880,20 +880,20 @@ mcp.log('脚本已加载');
                     const text = globalState.mcpLogs.map((l: any) => `[${l.time}] [${l.type.toUpperCase()}] ${l.content}`).join('\\n');
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(text).then(() => {
-                            showMcpToast("已复制全部日志");
-                        }).catch((e:any) => showMcpToast("复制日志失败: " + e));
+                            showMcpToast("已複製全部日誌");
+                        }).catch((e:any) => showMcpToast("複製日誌失敗: " + e));
                     } else {
                         const textArea = document.createElement("textarea");
                         textArea.value = text;
                         document.body.appendChild(textArea);
                         textArea.select();
-                        try { document.execCommand('copy'); showMcpToast("已复制全部日志"); } catch (err) {}
+                        try { document.execCommand('copy'); showMcpToast("已複製全部日誌"); } catch (err) {}
                         document.body.removeChild(textArea);
                     }
                 };
 
                 /**
-                 * 保存代理配置至 LocalStorage 并发送 IPC 通道告知主进程更新设置，随后触发 Webview 重新加载
+                 * 儲存代理設定至 LocalStorage 並發送 IPC 通道告知主行程更新設定，隨後觸發 Webview 重新載入
                  */
                 const saveProxySettings = () => {
                     const payload = {
@@ -904,7 +904,7 @@ mcp.log('脚本已加载');
                     try {
                         window.localStorage.setItem('mcp_webview_proxy_config', JSON.stringify(payload));
                     } catch (e) {
-                        console.warn('[Proxy] 保存代理配置至 localStorage 失败:', e);
+                        console.warn('[Proxy] 儲存代理設定至 localStorage 失敗:', e);
                     }
 
                     if (typeof Editor !== 'undefined') {
@@ -963,7 +963,7 @@ mcp.log('脚本已加载');
                         atlasZoom.value = Math.max(0.1, Math.min(atlasZoom.value + delta * atlasZoom.value, 10));
                     },
                     startDragAtlas: (e: MouseEvent) => {
-                        if (e.button === 0 || e.button === 1) { // 左键或中键拖拽
+                        if (e.button === 0 || e.button === 1) { // 左鍵或中鍵拖曳
                             isDraggingAtlas.value = true;
                             lastMouseX = e.clientX;
                             lastMouseY = e.clientY;
@@ -1220,7 +1220,7 @@ mcp.log('脚本已加载');
               .catch((e:any) => { if(event.reply) event.reply(null, { error: e.message }); });
         },
 
-        // --- 性能分析工具 IPC 处理 (Phase 4) ---
+        // --- 效能分析工具 IPC 處理 (Phase 4) ---
         'mcp-query-frame-timeline'(this: any, event: any, args: any) {
             const wv: any = this.shadowRoot ? this.shadowRoot.querySelector('#game-view') : null;
             if(!wv) { if (event.reply) event.reply(null, { error: 'No WebView' }); return; }
@@ -1323,17 +1323,17 @@ mcp.log('脚本已加载');
                             if (event.reply) event.reply(null, saveRes);
                             return;
                         }
-                        const result = _scriptSystem ? _scriptSystem.loadScript(fn, args.code) : { success: false, error: '脚本系统未初始化' };
+                        const result = _scriptSystem ? _scriptSystem.loadScript(fn, args.code) : { success: false, error: '腳本系統未初始化' };
                         if (event.reply) event.reply(null, {
                             success: result.success,
-                            message: result.success ? '脚本已安装并启用' : ('安装失败: ' + result.error),
+                            message: result.success ? '腳本已安裝並啟用' : ('安裝失敗: ' + result.error),
                         });
                     });
             } else {
-                const result = _scriptSystem ? _scriptSystem.loadScript(fn, args.code) : { success: false, error: '脚本系统未初始化' };
+                const result = _scriptSystem ? _scriptSystem.loadScript(fn, args.code) : { success: false, error: '腳本系統未初始化' };
                 if (event.reply) event.reply(null, {
                     success: result.success,
-                    message: result.success ? '脚本已安装并启用' : ('安装失败: ' + result.error),
+                    message: result.success ? '腳本已安裝並啟用' : ('安裝失敗: ' + result.error),
                 });
             }
         },
@@ -1347,10 +1347,10 @@ mcp.log('脚本已加载');
                             const result = _scriptSystem.enableScript(fn, data.content);
                             if (event.reply) event.reply(null, {
                                 success: result.success,
-                                message: result.success ? '脚本已启用' : ('启用失败: ' + result.error),
+                                message: result.success ? '腳本已啟用' : ('啟用失敗: ' + result.error),
                             });
                         } else {
-                            if (event.reply) event.reply(null, { success: false, message: '脚本文件不存在: ' + fn });
+                            if (event.reply) event.reply(null, { success: false, message: '腳本檔案不存在: ' + fn });
                         }
                     });
             }
@@ -1358,7 +1358,7 @@ mcp.log('脚本已加载');
         'mcp-script-disable'(this: any, event: any, args: { name: string }) {
             const fn = args.name.endsWith('.user.js') ? args.name : args.name + '.user.js';
             if (_scriptSystem) _scriptSystem.disableScript(fn);
-            if (event.reply) event.reply(null, { success: true, message: '脚本已停用' });
+            if (event.reply) event.reply(null, { success: true, message: '腳本已停用' });
         },
         'mcp-script-list'(this: any, event: any) {
             if (event.reply) event.reply(null, {
@@ -1376,18 +1376,18 @@ mcp.log('脚本已加载');
         },
         'mcp-refresh-preview'(this: any, event: any) {
             if (!_refreshGameFn) {
-                if (event.reply) event.reply(null, { success: false, message: "刷新函数未初始化，面板可能尚未加载完成" });
+                if (event.reply) event.reply(null, { success: false, message: "重新整理函式未初始化，面板可能尚未載入完成" });
                 return;
             }
             if (!globalState.isEditorSceneActive) {
-                if (event.reply) event.reply(null, { success: false, message: "场景编辑器未激活，无法刷新预览" });
+                if (event.reply) event.reply(null, { success: false, message: "場景編輯器未啟用，無法重新整理預覽" });
                 return;
             }
             try {
                 _refreshGameFn();
-                if (event.reply) event.reply(null, { success: true, message: "预览已刷新" });
+                if (event.reply) event.reply(null, { success: true, message: "預覽已重新整理" });
             } catch (e: any) {
-                if (event.reply) event.reply(null, { success: false, message: "刷新失败: " + e.message });
+                if (event.reply) event.reply(null, { success: false, message: "重新整理失敗: " + e.message });
             }
         },
         'switch-run-mode'(this: any, event: any, mode: 'preview' | 'build' | 'custom') {

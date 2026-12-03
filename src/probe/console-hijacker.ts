@@ -1,11 +1,11 @@
 /**
- * Console 日志劫持模块（已废弃）
+ * Console 日誌劫持模組（已廢棄）
  *
- * @deprecated v0.1.4 — 日志采集已迁移至主进程 cdp-log-listener.ts，
- * 通过 Chrome DevTools Protocol (CDP) Runtime.consoleAPICalled
- * 实现零侵入式被动监听。此文件保留为空壳占位函数以兼容历史引用。
+ * @deprecated v0.1.4 — 日誌採集已遷移至主行程 cdp-log-listener.ts，
+ * 透過 Chrome DevTools Protocol (CDP) Runtime.consoleAPICalled
+ * 實現零侵入式被動監聽。此檔案保留為空殼佔位函式以相容歷史引用。
  */
 export function initConsoleHijacker(): void {
-    /* 不再劫持 console.* / cc.* — CDP listener 在主进程接管 */
+    /* 不再劫持 console.* / cc.* — CDP listener 在主行程接管 */
 }
 

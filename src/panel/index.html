@@ -90,7 +90,7 @@
         min-width: 0;
     }
 
-    /* 分辨率选择框最小宽度保护被更弹性的包裹层级接管，移除旧版基于 order 的换行兼容 */
+    /* 解析度選擇框最小寬度保護被更彈性的包裹層級接管，移除舊版基於 order 的換行相容 */
 
     .narrow-tab-nav .tab-text {
         display: none;
@@ -266,7 +266,7 @@
         font-size: calc(var(--base-font-size, 13px) - 1px);
     }
 
-    /* Modern Inspector 样式规范 */
+    /* Modern Inspector 樣式規範 */
     :host {
         --bg-main: #181818;
         --bg-panel: #262626;
@@ -468,7 +468,7 @@
         to { background-color: rgba(244, 67, 54, 0.4); }
     }
 
-    /* Build 未构建引导卡片样式 */
+    /* Build 未建置引導卡片樣式 */
     .build-empty-card {
         position: absolute;
         top: 0;
@@ -530,7 +530,7 @@
         background: #0098ff;
     }
 
-    /* 偏好设置分栏与统一组件样式 */
+    /* 偏好設定分欄與統一元件樣式 */
     .setting-container {
         display: flex;
         width: 100%;
@@ -646,7 +646,7 @@
         font-weight: bold;
     }
 
-    /* 帧时间波形图组件样式 */
+    /* 幀時間波形圖元件樣式 */
     .frame-timeline-wrap {
         display: flex;
         flex-direction: column;
@@ -684,7 +684,7 @@
         border: 1px solid #333;
     }
 
-    /* 内存时间轴组件样式 */
+    /* 記憶體時間軸元件樣式 */
     .memory-timeline-wrap {
         display: flex;
         flex-direction: column;
@@ -738,7 +738,7 @@
         border: 1px solid #333;
     }
 
-    /* 着色器与纹理绑定详情组件样式 */
+    /* 著色器與紋理綁定詳情元件樣式 */
     .shader-texture-detail {
         display: flex;
         flex-direction: column;
@@ -949,49 +949,49 @@
 </style>
 
 <div id="app" v-cloak>
-    <!-- 场景未激活时的全屏拦截遮罩 -->
+    <!-- 場景未啟用時的全螢幕攔截遮罩 -->
     <div v-if="!globalState.isEditorSceneActive"
         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(30, 30, 30, 0.95); color: #aaa; backdrop-filter: blur(4px);">
         <div style="font-size: 60px; margin-bottom: 20px;">💤</div>
-        <div style="font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 15px;">场景编辑器未激活</div>
+        <div style="font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 15px;">場景編輯器未啟用</div>
         <div
             style="font-size: 14px; text-align: center; line-height: 1.8; color: #ccc; max-width: 400px; background: #2a2a2a; padding: 20px; border-radius: 8px; border: 1px solid #444; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-            当前尚未在 Cocos 主界面激活任何 <b>场景(Scene)</b> 或 <b>预制体(Prefab)</b>。<br><br>
-            为防止由于底层上下文缺失引发的数据异常与程序崩溃，<br>MCP Inspector Bridge 已自动挂起。<br><br>
-            <span style="color: #09f;">请在主界面随便打开一个场景或预制体，面板将自动恢复。</span>
+            目前尚未在 Cocos 主介面啟用任何 <b>場景(Scene)</b> 或 <b>預製體(Prefab)</b>。<br><br>
+            為防止由於底層上下文缺失引發的資料異常與程式崩潰，<br>MCP Inspector Bridge 已自動掛起。<br><br>
+            <span style="color: #09f;">請在主介面隨便開啟一個場景或預製體，面板將自動恢復。</span>
         </div>
     </div>
 
-    <!-- 左侧 Game Panel -->
+    <!-- 左側 Game Panel -->
     <div :class="['left-panel', globalState.isNarrow ? 'narrow-mode' : '']"
         style="flex: 1; display: flex; flex-direction: column; border-right: 1px solid #111; overflow: hidden; min-width: 0;">
-        <!-- 顶部操作栏 -->
+        <!-- 頂部操作列 -->
         <div
             :style="{ minHeight: '35px', background: '#3c3c3c', display: 'flex', alignItems: 'center', padding: globalState.isNarrow ? '4px 10px' : '0 10px', gap: '5px', flexWrap: 'wrap', rowGap: '4px' }">
             <div class="btn-group">
-                <button class="icon-btn" title="刷新页面" @click="refreshGame">↻</button>
-                <button class="icon-btn" :title="globalState.isGamePaused ? '恢复播放' : '暂停引擎'" @click="togglePause">{{
+                <button class="icon-btn" title="重新整理頁面" @click="refreshGame">↻</button>
+                <button class="icon-btn" :title="globalState.isGamePaused ? '恢復播放' : '暫停引擎'" @click="togglePause">{{
                     globalState.isGamePaused ? '▶️' : '⏸' }}</button>
-                <button class="icon-btn" title="单帧运行" @click="stepGame">⏭</button>
-                <button class="icon-btn" title="性能状态 (FPS)" @click="toggleFPS">{{ isShowFPS ? '📊' : '📉' }}</button>
-                <button class="icon-btn" title="静音/开启游戏声音" @click="toggleMute">{{ isAudioMuted ? '🔇' : '🔊' }}</button>
+                <button class="icon-btn" title="單幀執行" @click="stepGame">⏭</button>
+                <button class="icon-btn" title="效能狀態 (FPS)" @click="toggleFPS">{{ isShowFPS ? '📊' : '📉' }}</button>
+                <button class="icon-btn" title="靜音/開啟遊戲聲音" @click="toggleMute">{{ isAudioMuted ? '🔇' : '🔊' }}</button>
                 <button :class="['icon-btn', globalState.isNodePickerActive ? 'active' : '']"
                     :style="{ color: globalState.isNodePickerActive ? '#09f' : '#ccc', borderColor: globalState.isNodePickerActive ? '#09f' : '#555' }"
-                    title="场景节点拾取" @click="toggleNodePicker">🎯</button>
+                    title="場景節點拾取" @click="toggleNodePicker">🎯</button>
                 <button class="icon-btn" style="cursor:help"
-                    :title="globalState.mcpStatus.active ? 'MCP已启动，端口：' + globalState.mcpStatus.port : 'MCP启动失败，原因：' + globalState.mcpStatus.error">
+                    :title="globalState.mcpStatus.active ? 'MCP已啟動，連接埠：' + globalState.mcpStatus.port : 'MCP啟動失敗，原因：' + globalState.mcpStatus.error">
                     <div
                         :style="{ width: '10px', height: '10px', borderRadius: '50%', background: globalState.mcpStatus.active ? '#4caf50' : '#f44336' }">
                     </div>
                 </button>
             </div>
-            <!-- 分辨率与横竖屏分组 (保证自动换行时不被切割) -->
+            <!-- 解析度與橫直螢幕分組 (保證自動換行時不被切割) -->
             <div style="display: flex; gap: 5px; flex: 1; min-width: 200px;">
                 <select :value="globalState.runMode" @change="switchRunMode($event.target.value)" class="truncate-text"
                     style="background:#555; color:#fff; border:1px solid #777; padding:3px; outline:none; border-radius:3px;">
-                    <option value="preview">预览模式</option>
+                    <option value="preview">預覽模式</option>
                     <option value="build">Build 模式</option>
-                    <option value="custom">自定义页面</option>
+                    <option value="custom">自訂頁面</option>
                 </select>
                 <input v-if="globalState.runMode === 'custom'" v-model="globalState.customUrl" placeholder="http://... 或 file://..." @blur="refreshGame"
                     style="background:#1e1e1e; color:#fff; border:1px solid #555; padding:3px 6px; outline:none; border-radius:3px; flex:1; min-width:100px;">
@@ -1006,40 +1006,40 @@
                         </template>
                     </template>
                 </select>
-                <button class="icon-btn" title="横竖屏切换" @click="rotateScreen">🔄</button>
+                <button class="icon-btn" title="橫直螢幕切換" @click="rotateScreen">🔄</button>
             </div>
         </div>
 
-        <!-- 游戏 Webview 容器底板 (深渊灰色，负责居中缩放) -->
+        <!-- 遊戲 Webview 容器底板 (深淵灰色，負責置中縮放) -->
         <div id="game-mount-wrap" ref="wrapMount"
             style="flex: 1; background: #1a1a1c; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative;">
 
-            <!-- 被严格限制特定分辨率比例的物理容器 -->
+            <!-- 被嚴格限制特定解析度比例的實體容器 -->
             <div :style="gameContainerStyle"
                 style="background: #000; box-shadow: 0 0 20px rgba(0,0,0,0.8); flex-shrink: 0; display: flex; transition: transform 0.2s ease-out; overflow: hidden;">
-                <!-- 携带特权的 Webview -->
+                <!-- 攜帶特權的 Webview -->
                 <webview id="game-view" ref="gameView" preload="PRELOAD_PLACEHOLDER" :src="globalState.webviewSrc"
                     disablewebsecurity="true" partition="persist:game-preview" nodeintegrationinsubframes="true"
                     webpreferences="contextIsolation=false"
                     style="width: 100%; height: 100%; border: none; display: flex; flex: 1; background:#000; overflow: hidden;">
                 </webview>
-                <!-- 拖动时的屏蔽罩，防止 webview 吞噬鼠标事件 -->
+                <!-- 拖曳時的遮罩，防止 webview 吞噬滑鼠事件 -->
                 <div v-show="isDragging" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 999;">
                 </div>
             </div>
 
-            <!-- Build 未构建/Web服务未启动引导占位卡片 (在 Mount 容器层居中叠加，不受分辨率 transform scale 缩放影响) -->
+            <!-- Build 未建置/Web服務未啟動引導佔位卡片 (在 Mount 容器層置中疊加，不受解析度 transform scale 縮放影響) -->
             <div v-if="globalState.runMode === 'build' && !globalState.isBuildPackageFound" class="build-empty-card">
                 <div class="empty-icon">⚠️</div>
-                <div class="empty-title">Web 构建服务未启动</div>
+                <div class="empty-title">Web 建置服務未啟動</div>
                 <div class="empty-desc">
-                    编辑器重启后，必须在当前编辑器会话中完成一次 Web 平台构建，才能启动 Build 模式的 Web 服务。<br>
-                    请在 Cocos Creator 菜单中打开 <b>项目 -> 构建发布</b> 并完成一次构建。
+                    編輯器重啟後，必須在目前編輯器工作階段中完成一次 Web 平台建置，才能啟動 Build 模式的 Web 服務。<br>
+                    請在 Cocos Creator 選單中開啟 <b>專案 -> 建置發佈</b> 並完成一次建置。
                 </div>
-                <button class="btn-primary" @click="checkBuildPackageAvailable">🔄 重新检测 Web 服务</button>
+                <button class="btn-primary" @click="checkBuildPackageAvailable">🔄 重新偵測 Web 服務</button>
             </div>
 
-            <!-- 性能数据叠加框：插件渲染，跟随面板缩放，高分辨率下清晰可读 -->
+            <!-- 效能資料疊加框：插件渲染，跟隨面板縮放，高解析度下清晰可讀 -->
             <div v-if="isShowFPS"
                 style="position: absolute; top: 6px; left: 6px; z-index: 100;
                        background: rgba(30, 30, 30, 0.8);
@@ -1048,9 +1048,9 @@
                        font-family: 'Consolas', monospace; font-size: calc(12px * var(--base-font-size, 13px) / 13);
                        line-height: 1.6; color: #e0e0e0;
                        pointer-events: none; user-select: none;">
-                <!-- 帧率组 -->
+                <!-- 幀率組 -->
                 <div>
-                    <span style="color:#888;">帧率</span>
+                    <span style="color:#888;">幀率</span>
                     <span :style="{color: statsFpsColor, fontWeight: 'bold', marginLeft: '6px'}">{{ globalState.profiler.tick.fps }}</span>
                 </div>
                 <div>
@@ -1066,31 +1066,31 @@
                     <span :style="{color: stats01pLowColor, marginLeft: '6px'}">{{ globalState.profiler.tick.fps01pLow }}</span>
                 </div>
                 <div style="border-top: 1px solid rgba(255,255,255,0.08); margin: 2px 0;"></div>
-                <!-- 渲染组 -->
+                <!-- 渲染組 -->
                 <div>
-                    <span style="color:#888;">绘制调用</span>
+                    <span style="color:#888;">繪製呼叫</span>
                     <span :style="{color: statsDrawCallColor, marginLeft: '6px'}">{{ globalState.profiler.tick.drawCall }}</span>
                 </div>
                 <div>
-                    <span style="color:#888;">逻辑耗时</span>
+                    <span style="color:#888;">邏輯耗時</span>
                     <span :style="{color: statsLogicTimeColor, marginLeft: '6px'}">{{ globalState.profiler.tick.logicTime }} ms</span>
                 </div>
                 <div>
-                    <span style="color:#888;">渲染耗时</span>
+                    <span style="color:#888;">渲染耗時</span>
                     <span :style="{color: statsRenderTimeColor, marginLeft: '6px'}">{{ globalState.profiler.tick.renderTime }} ms</span>
                 </div>
                 <div style="border-top: 1px solid rgba(255,255,255,0.08); margin: 2px 0;"></div>
-                <!-- 管线组 -->
+                <!-- 管線組 -->
                 <div>
-                    <span style="color:#888;">着色器/帧</span>
+                    <span style="color:#888;">著色器/幀</span>
                     <span :style="{color: statsShaderSwColor, marginLeft: '6px'}">{{ globalState.profiler.tick.shaderSwitches }}</span>
                 </div>
                 <div>
-                    <span style="color:#888;">纹理/帧</span>
+                    <span style="color:#888;">紋理/幀</span>
                     <span :style="{color: statsTexBindsColor, marginLeft: '6px'}">{{ globalState.profiler.tick.textureBinds }}</span>
                 </div>
                 <div>
-                    <span style="color:#888;">顶点数</span>
+                    <span style="color:#888;">頂點數</span>
                     <span :style="{color: statsVertsColor, marginLeft: '6px'}">{{ globalState.profiler.tick.vertices.toLocaleString() }}</span>
                 </div>
                 <div>
@@ -1098,31 +1098,31 @@
                     <span :style="{color: statsTrisColor, marginLeft: '6px'}">{{ globalState.profiler.tick.triangles.toLocaleString() }}</span>
                 </div>
                 <div style="border-top: 1px solid rgba(255,255,255,0.08); margin: 2px 0;"></div>
-                <!-- 物理组 -->
+                <!-- 物理組 -->
                 <div>
-                    <span style="color:#888;">物理耗时</span>
+                    <span style="color:#888;">物理耗時</span>
                     <span v-if="isPhysicsEnabled" :style="{color: statsPhysicsTimeColor, marginLeft: '6px'}">{{ globalState.profiler.tick.physicsTime }} ms</span>
-                    <span v-else style="color:#555; margin-left: 6px; font-style: italic;">未启用</span>
+                    <span v-else style="color:#555; margin-left: 6px; font-style: italic;">未啟用</span>
                 </div>
                 <div style="border-top: 1px solid rgba(255,255,255,0.08); margin: 2px 0;"></div>
-                <!-- 内存组 -->
+                <!-- 記憶體組 -->
                 <div>
-                    <span style="color:#888;">资源内存</span>
+                    <span style="color:#888;">資源記憶體</span>
                     <span style="color:#e0e0e0; margin-left: 6px;">{{ formatBytes(globalState.profiler.tick.totalMemory) }}</span>
                 </div>
                 <div>
-                    <span style="color:#888;">JS堆内存</span>
+                    <span style="color:#888;">JS堆記憶體</span>
                     <span :style="{color: statsJsHeapColor, marginLeft: '6px'}">{{ globalState.profiler.tick.jsHeapUsed }} / {{ globalState.profiler.tick.jsHeapTotal }} MB</span>
                 </div>
                 <div>
-                    <span style="color:#888;">节点数</span>
+                    <span style="color:#888;">節點數</span>
                     <span style="color:#e0e0e0; margin-left: 6px;">{{ globalState.profiler.tick.nodeCount.toLocaleString() }}</span>
                 </div>
             </div>
 
-            <!-- 截图按钮：浮于游戏画面右上角，半透明风格与 FPS 叠加框一致 -->
+            <!-- 截圖按鈕：浮於遊戲畫面右上角，半透明風格與 FPS 疊加框一致 -->
             <div @click="takeScreenshot"
-                title="截取游戏画面（原始分辨率）"
+                title="擷取遊戲畫面（原始解析度）"
                 style="position: absolute; top: 6px; right: 6px; z-index: 100;
                        background: rgba(30, 30, 30, 0.8);
                        border: 1px solid rgba(255,255,255,0.1);
@@ -1134,9 +1134,9 @@
                 📷
             </div>
 
-            <!-- 录屏按钮：浮于截图按钮下方 -->
+            <!-- 錄影按鈕：浮於截圖按鈕下方 -->
             <div @click="isRecording ? stopRecord() : startRecord()"
-                :title="isRecording ? '停止录屏并保存' : '开始录制游戏画面'"
+                :title="isRecording ? '停止錄影並儲存' : '開始錄製遊戲畫面'"
                 :style="{
                     position: 'absolute',
                     top: '44px',
@@ -1162,14 +1162,14 @@
         </div>
     </div>
 
-    <!-- 拖曳调整宽度的竖向手柄 -->
+    <!-- 拖曳調整寬度的直向手把 -->
     <div class="resizer" @mousedown="startDrag"></div>
 
-    <!-- 右侧 Tabs Panel (固定或弹性宽度) -->
+    <!-- 右側 Tabs Panel (固定或彈性寬度) -->
     <div
         :style="{ width: rightPanelWidth + 'px', flexShrink: 0, display: 'flex', flexDirection: 'column', background: '#252525' }">
 
-        <!-- Tab 切换菜单 (Draggable) -->
+        <!-- Tab 切換選單 (Draggable) -->
         <div :class="['tab-nav', rightPanelWidth < 280 ? 'narrow-tab-nav' : '']">
             <div v-for="(tab, index) in tabsList" :key="tab.id" :class="[
                      'tab-item', 
@@ -1185,28 +1185,28 @@
             </div>
         </div>
 
-        <!-- 内容渲染层 -->
+        <!-- 內容渲染層 -->
         <div style="flex: 1; position: relative;">
 
             <!-- Tab 0: Node Tree & Props -->
             <div v-show="activeTab === 0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 15px; box-sizing: border-box; background: #1a1a1a; display: flex; flex-direction: column;">
                 <div v-if="globalState.showFallbackWarning"
                     style="padding: 10px; margin-bottom: 8px; background: #fff3e0; color: #ef6c00; font-size: 11px; border-radius: 4px;">
-                    ⚠️ [降级容错模式] 原生 IPC 数据链路受阻，当前面板正通过主动 DOM 轮询模式拉取。
+                    ⚠️ [降級容錯模式] 原生 IPC 資料鏈路受阻，目前面板正透過主動 DOM 輪詢模式拉取。
                 </div>
                 <div ref="inspectorWrapRef"
                     :style="{ flex: 1, display: 'flex', flexDirection: globalState.inspectorLayout === 'vertical' ? 'column' : 'row', minHeight: 0 }">
                     <div
                         :style="{ [globalState.inspectorLayout === 'vertical' ? 'height' : 'width']: (globalState.inspectorLayout === 'vertical' ? nodeTreePanelHeight : nodeTreePanelWidth) + 'px', flexShrink: 0, display: 'flex', flexDirection: 'column', overflowY: 'hidden', background: '#252525' }">
                         <div v-if="!globalState.nodeTree"
-                            style="color: #666; font-size: 12px; text-align: center; margin-top: 50px;">(等待加载场景节点树)
+                            style="color: #666; font-size: 12px; text-align: center; margin-top: 50px;">(等待載入場景節點樹)
                         </div>
                         <node-tree ref="nodeTreeRef" v-else :tree-data="globalState.nodeTree" @select="onNodeSelect"
                             @hover="onNodeHover"></node-tree>
                     </div>
 
                     <div :class="globalState.inspectorLayout === 'vertical' ? 'h-resizer' : 'resizer'"
-                        @mousedown="startNodeTreeDrag" title="拖拉调整侧栏尺寸"></div>
+                        @mousedown="startNodeTreeDrag" title="拖拉調整側欄尺寸"></div>
 
                     <div
                         style="flex: 1; overflow: hidden; background: var(--bg-main); min-width: 0; min-height: 0; position: relative;">
@@ -1228,73 +1228,73 @@
             }">
                 <div v-if="globalState.devToolsError"
                     style="padding: 15px; background: #ffebee; color: #c62828; font-size: 13px; font-weight: bold; border-bottom: 1px solid #ffcdd2;">
-                    ⚠️ DevTools 挂载异常: {{ globalState.devToolsError }}
-                    <div style="font-weight: normal; font-size: 11px; margin-top: 5px; color: #555;">(内嵌模式不可用，请尝试独立窗口)
+                    ⚠️ DevTools 掛載異常: {{ globalState.devToolsError }}
+                    <div style="font-weight: normal; font-size: 11px; margin-top: 5px; color: #555;">(內嵌模式不可用，請嘗試獨立視窗)
                     </div>
                     <button @click="openDevToolsExternal"
                         style="margin-top: 8px; padding: 4px 12px; background: #1976d2; color: #fff; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">🔧
-                        在独立窗口中打开 DevTools</button>
+                        在獨立視窗中開啟 DevTools</button>
                 </div>
 
 
-                <!-- Phase 7: BrowserView 占位 div，BrowserView 将覆盖此区域 -->
+                <!-- Phase 7: BrowserView 佔位 div，BrowserView 將覆蓋此區域 -->
                 <div ref="devtoolsView"
                     style="width: 100%; flex: 1; background: #242424; display: flex; align-items: center; justify-content: center; color: #666; font-size: 13px;">
-                    <span v-if="!globalState.devToolsError">DevTools 加载中...</span>
+                    <span v-if="!globalState.devToolsError">DevTools 載入中...</span>
                 </div>
             </div>
 
-            <!-- Tab 2/3: 辅助页 -->
+            <!-- Tab 2/3: 輔助頁 -->
             <div v-show="activeTab === 2" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 15px; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; background: #1a1a1a;">
-                <h2 style="margin: 0 0 8px 0; color: #fff; font-size: calc(var(--base-font-size, 13px) + 9px);">Cocos 引擎运行环境调试面板</h2>
-                <div style="color: #aaa; margin-bottom: 25px; font-size: calc(var(--base-font-size, 13px) - 1px);">实时展示引擎核心系统运行参数与状态</div>
+                <h2 style="margin: 0 0 8px 0; color: #fff; font-size: calc(var(--base-font-size, 13px) + 9px);">Cocos 引擎執行環境除錯面板</h2>
+                <div style="color: #aaa; margin-bottom: 25px; font-size: calc(var(--base-font-size, 13px) - 1px);">即時展示引擎核心系統執行參數與狀態</div>
                 
                 <div v-if="!globalState.cocosInfo" style="font-size: var(--base-font-size, 13px); color:#aaa;">等待握手...</div>
                 
                 <div v-else style="display: flex; flex-direction: column; gap: 15px;">
-                    <!-- 基础运行环境 -->
+                    <!-- 基礎執行環境 -->
                     <details open style="background: #222; border-radius: 6px; padding: 15px; border: 1px solid #333;">
-                        <summary style="cursor: pointer; color: #4caf50; font-size: calc(var(--base-font-size, 13px) + 2px); font-weight: bold; outline: none; margin-bottom: 15px;">基础运行环境</summary>
+                        <summary style="cursor: pointer; color: #4caf50; font-size: calc(var(--base-font-size, 13px) + 2px); font-weight: bold; outline: none; margin-bottom: 15px;">基礎執行環境</summary>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-left: 10px;">
                             <div>
                                 <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">Cocos 版本</div>
                                 <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.version }}</div>
                             </div>
                             <div>
-                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">语言模式</div>
+                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">語言模式</div>
                                 <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.language }}</div>
                             </div>
                             <div>
-                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">原生环境</div>
+                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">原生環境</div>
                                 <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.isNative ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.isNative ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.isNative }}</div>
                             </div>
                             <div>
-                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">移动设备</div>
+                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">行動裝置</div>
                                 <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.isMobile ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.isMobile ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.isMobile }}</div>
                             </div>
                         </div>
                     </details>
           
-                    <!-- 静态子系统状态 -->
+                    <!-- 靜態子系統狀態 -->
                     <details open v-if="globalState.cocosInfo.downloader || globalState.cocosInfo.dynamicAtlas" style="background: #222; border-radius: 6px; padding: 15px; border: 1px solid #333;">
-                        <summary style="cursor: pointer; color: #2196f3; font-size: calc(var(--base-font-size, 13px) + 2px); font-weight: bold; outline: none; margin-bottom: 15px;">静态子系统状态</summary>
+                        <summary style="cursor: pointer; color: #2196f3; font-size: calc(var(--base-font-size, 13px) + 2px); font-weight: bold; outline: none; margin-bottom: 15px;">靜態子系統狀態</summary>
                         
                         <div v-if="globalState.cocosInfo.dynamicAtlas" style="margin-left: 10px; margin-bottom: 20px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px);">[图集] 配置参数</div>
-                                <button class="icon-btn" style="padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 2px); width: auto;" @click="captureAtlases" title="从显存中提取当前场景使用的所有动态图集" :disabled="isCapturingAtlas">
-                                    <span v-if="isCapturingAtlas">📸 正在抓取...</span>
-                                    <span v-else>📸 提取图集</span>
+                                <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px);">[圖集] 設定參數</div>
+                                <button class="icon-btn" style="padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 2px); width: auto;" @click="captureAtlases" title="從顯示記憶體中提取目前場景使用的所有動態圖集" :disabled="isCapturingAtlas">
+                                    <span v-if="isCapturingAtlas">📸 正在擷取...</span>
+                                    <span v-else>📸 提取圖集</span>
                                 </button>
                             </div>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
                                 <div>
-                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">动态图集引擎</div>
+                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">動態圖集引擎</div>
                                     <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.dynamicAtlas.enabled ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.dynamicAtlas.enabled ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.dynamicAtlas.enabled }}</div>
                                 </div>
                                 <template v-if="globalState.cocosInfo.dynamicAtlas.enabled">
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">图集使用量</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">圖集使用量</div>
                                         <div style="color: #eee; font-size: var(--base-font-size, 13px);">
                                             <span style="color: #4caf50; font-weight: bold;">{{ globalState.cocosInfo.dynamicAtlas.atlasCount }}</span>
                                             <span style="color: #666; margin: 0 4px;">/</span>
@@ -1302,70 +1302,70 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">碎图最大限制 (Max)</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">碎圖最大限制 (Max)</div>
                                         <div style="color: #eee; font-size: var(--base-font-size, 13px);">
                                             {{ globalState.cocosInfo.dynamicAtlas.maxFrameSize }}px 
-                                            <span style="color:#666; font-size:calc(var(--base-font-size, 13px) - 2px)">(min 已弃用)</span>
+                                            <span style="color:#666; font-size:calc(var(--base-font-size, 13px) - 2px)">(min 已棄用)</span>
                                         </div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">生成网格大小</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">生成網格大小</div>
                                         <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.dynamicAtlas.textureSize }}x{{ globalState.cocosInfo.dynamicAtlas.textureSize }}</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">纹理扩边</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">紋理擴邊</div>
                                         <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.dynamicAtlas.textureBleeding ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.dynamicAtlas.textureBleeding ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.dynamicAtlas.textureBleeding }}</div>
                                     </div>
                                 </template>
                                 <template v-else>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">图集使用量</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">圖集使用量</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">碎图最大限制 (Max)</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">碎圖最大限制 (Max)</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">生成网格大小</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">生成網格大小</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">纹理扩边</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">紋理擴邊</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                 </template>
                             </div>
                         </div>
 
                         <div v-if="globalState.cocosInfo.downloader" style="margin-left: 10px;">
-                            <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px); margin-bottom: 10px;">[网络] 下载器配置</div>
+                            <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px); margin-bottom: 10px;">[網路] 下載器設定</div>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
                                 <div>
-                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">下载器并发数</div>
+                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">下載器並行數</div>
                                     <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.downloader.maxConcurrency }}</div>
                                 </div>
                                 <div>
-                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">单帧最大请求数</div>
+                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">單幀最大請求數</div>
                                     <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.downloader.maxRequestsPerFrame }}</div>
                                 </div>
                                 <div>
-                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">失败重试延迟</div>
-                                    <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.downloader.retryInterval }}ms <span style="color:#666; font-size:calc(var(--base-font-size, 13px) - 2px)">(重试 {{ globalState.cocosInfo.downloader.retryCount }} 次)</span></div>
+                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">失敗重試延遲</div>
+                                    <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.downloader.retryInterval }}ms <span style="color:#666; font-size:calc(var(--base-font-size, 13px) - 2px)">(重試 {{ globalState.cocosInfo.downloader.retryCount }} 次)</span></div>
                                 </div>
                             </div>
                         </div>
                     </details>
           
-                    <!-- 物理与碰撞系统 -->
+                    <!-- 物理與碰撞系統 -->
                     <details open v-if="globalState.cocosInfo.physics || globalState.cocosInfo.collision" style="background: #222; border-radius: 6px; padding: 15px; border: 1px solid #333;">
-                        <summary style="cursor: pointer; color: #f44336; font-size: calc(var(--base-font-size, 13px) + 2px); font-weight: bold; outline: none; margin-bottom: 15px;">物理与碰撞系统</summary>
+                        <summary style="cursor: pointer; color: #f44336; font-size: calc(var(--base-font-size, 13px) + 2px); font-weight: bold; outline: none; margin-bottom: 15px;">物理與碰撞系統</summary>
                         
                         <div v-if="globalState.cocosInfo.physics" style="margin-left: 10px; margin-bottom: 20px;">
-                            <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px); margin-bottom: 10px;">[2D物理] 配置参数</div>
+                            <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px); margin-bottom: 10px;">[2D物理] 設定參數</div>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
                                 <div>
-                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">启用状态</div>
+                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">啟用狀態</div>
                                     <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.enabled ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.enabled ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.physics.enabled }}</div>
                                 </div>
                                 <template v-if="globalState.cocosInfo.physics.enabled">
@@ -1374,11 +1374,11 @@
                                         <div style="font-family: monospace; font-size: var(--base-font-size, 13px); color: #eee;">({{ globalState.cocosInfo.physics.gravity }})</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">开启休眠</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">開啟休眠</div>
                                         <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.allowSleep ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.allowSleep ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.physics.allowSleep }}</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">物理步长</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">物理步長</div>
                                         <div style="color: #eee; font-size: var(--base-font-size, 13px);">{{ globalState.cocosInfo.physics.fixedTimeStep }}</div>
                                     </div>
                                     <div>
@@ -1389,61 +1389,61 @@
                                 <template v-else>
                                     <div>
                                         <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">重力</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">开启休眠</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">開啟休眠</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">物理步长</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">物理步長</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
                                         <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">最大子步</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                 </template>
                             </div>
 
-                            <!-- 物理系统调试绘制标记 -->
+                            <!-- 物理系統除錯繪製標記 -->
                             <div v-if="globalState.cocosInfo.physics.enabled" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #444;">
-                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 8px;">调试绘图标记位 (debugDrawFlags: {{ globalState.cocosInfo.physics.drawFlags ? globalState.cocosInfo.physics.drawFlags.raw : 0 }})</div>
+                                <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 8px;">除錯繪圖標記位 (debugDrawFlags: {{ globalState.cocosInfo.physics.drawFlags ? globalState.cocosInfo.physics.drawFlags.raw : 0 }})</div>
                                 <div v-if="globalState.cocosInfo.physics.drawFlags" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.aabb ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.aabb ? '#4caf50' : '#f44336'}">包围盒 (AABB)</div>
-                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.pair ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.pair ? '#4caf50' : '#f44336'}">碰撞对 (Pair)</div>
-                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.centerOfMass ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.centerOfMass ? '#4caf50' : '#f44336'}">质心 (CenterOfMass)</div>
-                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.joint ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.joint ? '#4caf50' : '#f44336'}">关节 (Joint)</div>
-                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.shape ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.shape ? '#4caf50' : '#f44336'}">形状 (Shape)</div>
+                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.aabb ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.aabb ? '#4caf50' : '#f44336'}">包圍盒 (AABB)</div>
+                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.pair ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.pair ? '#4caf50' : '#f44336'}">碰撞對 (Pair)</div>
+                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.centerOfMass ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.centerOfMass ? '#4caf50' : '#f44336'}">質心 (CenterOfMass)</div>
+                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.joint ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.joint ? '#4caf50' : '#f44336'}">關節 (Joint)</div>
+                                    <div :style="{display:'inline-block', padding:'2px 8px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.physics.drawFlags.shape ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.physics.drawFlags.shape ? '#4caf50' : '#f44336'}">形狀 (Shape)</div>
                                 </div>
                             </div>
                         </div>
 
                         <div v-if="globalState.cocosInfo.collision" style="margin-left: 10px;">
-                            <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px); margin-bottom: 10px;">[碰撞器] 配置参数</div>
+                            <div style="color: #e0e0e0; font-size: var(--base-font-size, 13px); margin-bottom: 10px;">[碰撞器] 設定參數</div>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
                                 <div>
-                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">启用状态</div>
+                                    <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">啟用狀態</div>
                                     <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.collision.enabled ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.collision.enabled ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.collision.enabled }}</div>
                                 </div>
                                 <template v-if="globalState.cocosInfo.collision.enabled">
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">绘制外框包围盒</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">繪製外框包圍盒</div>
                                         <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.collision.drawBoundingBox ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.collision.drawBoundingBox ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.collision.drawBoundingBox }}</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">调试绘图模式</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">除錯繪圖模式</div>
                                         <div :style="{display:'inline-block', padding:'2px 6px', borderRadius:'4px', fontSize:'calc(var(--base-font-size, 13px) - 3px)', background: globalState.cocosInfo.collision.debugDraw ? 'rgba(76,175,80,0.2)' : 'rgba(244,67,54,0.2)', color: globalState.cocosInfo.collision.debugDraw ? '#4caf50' : '#f44336'}">{{ globalState.cocosInfo.collision.debugDraw }}</div>
                                     </div>
                                 </template>
                                 <template v-else>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">绘制外框包围盒</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">繪製外框包圍盒</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                     <div>
-                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">调试绘图模式</div>
-                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未配置</div>
+                                        <div style="color: #888; font-size: calc(var(--base-font-size, 13px) - 2px); margin-bottom: 6px;">除錯繪圖模式</div>
+                                        <div style="color: #555; font-size: var(--base-font-size, 13px);">未設定</div>
                                     </div>
                                 </template>
                             </div>
@@ -1451,7 +1451,7 @@
                     </details>
                 </div>
             </div>
-            <!-- Tab 3: 用户脚本 -->
+            <!-- Tab 3: 使用者腳本 -->
             <div v-show="activeTab === 3" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 15px; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; background: #1a1a1a;">
                 <script-manager
                     :script-list="globalState.scriptList"
@@ -1464,15 +1464,15 @@
                     @delete-script="handleScriptDelete">
                 </script-manager>
 
-                <!-- 脚本编辑器模态框 -->
+                <!-- 腳本編輯器對話框 -->
                 <div v-if="globalState.scriptEditorVisible" style="position: fixed; inset: 0; z-index: 10000; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.8);">
                     <div style="width: 80%; height: 80%; background: #1e1e1e; border: 2px solid #555; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden;">
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #333; border-bottom: 1px solid #555;">
-                            <div style="color: #e0e0e0; font-weight: bold;">编辑脚本</div>
+                            <div style="color: #e0e0e0; font-weight: bold;">編輯腳本</div>
                             <div style="display: flex; gap: 10px;">
-                                <input v-model="globalState.scriptEditorFileName" placeholder="输入名称（自动追加 .user.js）"
+                                <input v-model="globalState.scriptEditorFileName" placeholder="輸入名稱（自動追加 .user.js）"
                                     style="background: #111; color: #eee; border: 1px solid #555; padding: 4px 8px; border-radius: 3px; width: 200px;">
-                                <button class="icon-btn" style="width: auto; padding: 4px 15px; color: #4caf50;" @click="saveScriptEditor">保存</button>
+                                <button class="icon-btn" style="width: auto; padding: 4px 15px; color: #4caf50;" @click="saveScriptEditor">儲存</button>
                                 <button class="icon-btn" style="width: auto; padding: 4px 15px;" @click="globalState.scriptEditorVisible = false">取消</button>
                             </div>
                         </div>
@@ -1486,32 +1486,32 @@
                 </div>
             </div>
 
-            <!-- Tab 4: 性能分析 -->
+            <!-- Tab 4: 效能分析 -->
             <div v-show="activeTab === 4"
                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 15px; box-sizing: border-box; background: #1a1a1a; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overflow-x: hidden;">
                 <div style="flex-shrink: 0; padding-bottom: 10px; border-bottom: 1px solid #333;">
-                    <h4 style="margin: 0 0 10px 0; color: #88c;">性能探测数据</h4>
+                    <h4 style="margin: 0 0 10px 0; color: #88c;">效能探測資料</h4>
                     <div style="display: flex; gap: 15px;">
                         <span
-                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #4CAF50;">帧率:
+                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #4CAF50;">幀率:
                             {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.fps }}</span>
                         <span
-                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #FF9800;">绘制调用:
+                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #FF9800;">繪製呼叫:
                             {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.drawCall }}</span>
                         <span
-                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #2196F3;">渲染耗时:
+                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #2196F3;">渲染耗時:
                             {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.renderTime !== undefined ? globalState.profiler.tick.renderTime.toFixed(2) : '' }} ms</span>
                         <span
-                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #9C27B0;">逻辑耗时:
+                            style="font-family: monospace; font-size: calc(var(--base-font-size, 13px) + 1px); color: #9C27B0;">邏輯耗時:
                             {{ globalState.profiler && globalState.profiler.tick && globalState.profiler.tick.logicTime !== undefined ? globalState.profiler.tick.logicTime.toFixed(2) : '' }} ms</span>
                     </div>
                 </div>
 
-                <!-- 帧时间波形图 -->
+                <!-- 幀時間波形圖 -->
                 <div style="flex-shrink: 0; background: #222; border: 1px solid #333; border-radius: 4px; overflow: hidden;">
                     <div
                         style="background: #2a2a2a; padding: 6px 10px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 1px); border-bottom: 1px solid #444; color: #e0e0e0;">
-                        帧时间波形图
+                        幀時間波形圖
                     </div>
                     <div style="padding: 10px;">
                         <frame-timeline
@@ -1522,11 +1522,11 @@
                     </div>
                 </div>
 
-                <!-- 内存时间轴 -->
+                <!-- 記憶體時間軸 -->
                 <div style="flex-shrink: 0; background: #222; border: 1px solid #333; border-radius: 4px; overflow: hidden;">
                     <div
                         style="background: #2a2a2a; padding: 6px 10px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 1px); border-bottom: 1px solid #444; color: #e0e0e0;">
-                        内存时间轴与泄漏检测
+                        記憶體時間軸與洩漏偵測
                     </div>
                     <div style="padding: 10px;">
                         <memory-timeline
@@ -1538,11 +1538,11 @@
                     </div>
                 </div>
 
-                <!-- 着色器与纹理绑定详情 -->
+                <!-- 著色器與紋理綁定詳情 -->
                 <div style="flex-shrink: 0; background: #222; border: 1px solid #333; border-radius: 4px; overflow: hidden;">
                     <div
                         style="background: #2a2a2a; padding: 6px 10px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 1px); border-bottom: 1px solid #444; color: #e0e0e0;">
-                        着色器与纹理绑定详情
+                        著色器與紋理綁定詳情
                     </div>
                     <div style="padding: 10px;">
                         <shader-texture-detail
@@ -1552,32 +1552,32 @@
                     </div>
                 </div>
 
-                <!-- 资源内存占用排行 -->
+                <!-- 資源記憶體佔用排行 -->
                 <div style="flex-shrink: 0; display: flex; gap: 10px; height: 460px; margin-top: 5px;"
                     :style="globalState.isNarrow ? { flexDirection: 'column', height: 'auto' } : {}">
 
-                    <!-- 左侧/上方：全局资源池排行 -->
+                    <!-- 左側/上方：全域資源池排行 -->
                     <div
                         style="flex: 1; display: flex; flex-direction: column; background: #222; border: 1px solid #333; border-radius: 4px; min-height: 0;"
                         :style="globalState.isNarrow ? { height: '360px' } : {}">
                         <div
                             style="background: #2a2a2a; padding: 6px 10px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 1px); border-bottom: 1px solid #444; color: #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
-                            <span>资源内存排行</span>
+                            <span>資源記憶體排行</span>
                             <span v-if="globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.totalMemory !== undefined"
                                 style="color: #e57373;">
-                                总计: {{ formatBytes(globalState.profiler.memoryStats.totalMemory) }}
+                                總計: {{ formatBytes(globalState.profiler.memoryStats.totalMemory) }}
                             </span>
                         </div>
                         <div style="flex: 1; overflow-y: auto;">
-                            <!-- 为了防止上万资源卡死，使用了 slice 截取前 100 -->
+                            <!-- 為了防止上萬資源卡死，使用了 slice 截取前 100 -->
                             <table
                                 style="width: 100%; border-collapse: collapse; font-size: calc(var(--base-font-size, 13px) - 2px); text-align: left;">
                                 <thead
                                     style="position: sticky; top: 0; background: #333; box-shadow: 0 1px 2px rgba(0,0,0,0.5);">
                                     <tr>
-                                        <th style="padding: 4px 6px;">资源名称</th>
-                                        <th style="padding: 4px 6px;">类型</th>
-                                        <th style="padding: 4px 6px;">占用内存 ⬇</th>
+                                        <th style="padding: 4px 6px;">資源名稱</th>
+                                        <th style="padding: 4px 6px;">類型</th>
+                                        <th style="padding: 4px 6px;">佔用記憶體 ⬇</th>
                                         <th style="padding: 4px 6px;">引用</th>
                                     </tr>
                                 </thead>
@@ -1589,7 +1589,7 @@
                                             <span class="truncate-text" style="flex: 1;">{{ res.name }}</span>
                                             <span @click.stop="locateResource(res)"
                                                 style="cursor: pointer; font-size: calc(var(--base-font-size, 13px) - 1px); flex-shrink: 0; padding-left: 4px; opacity: 0.8; transition: opacity 0.2s;"
-                                                title="在资源管理器中定位" onmouseover="this.style.opacity='1'"
+                                                title="在資源管理員中定位" onmouseover="this.style.opacity='1'"
                                                 onmouseout="this.style.opacity='0.8'">🎯</span>
                                         </td>
                                         <td style="padding: 4px 6px; color: #88c;">{{ res.type }}</td>
@@ -1598,20 +1598,20 @@
                                     </tr>
                                     <tr v-if="!(globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.allResources)">
                                         <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
-                                            等待探针传输数据...</td>
+                                            等待探針傳輸資料...</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- 右侧/下方：按 Bundle 聚合排行 -->
+                    <!-- 右側/下方：按 Bundle 聚合排行 -->
                     <div
                         style="flex: 1; display: flex; flex-direction: column; background: #222; border: 1px solid #333; border-radius: 4px; min-height: 0;"
                         :style="globalState.isNarrow ? { height: '360px' } : {}">
                         <div
                             style="background: #2a2a2a; padding: 6px 10px; font-weight: bold; font-size: calc(var(--base-font-size, 13px) - 1px); border-bottom: 1px solid #444; color: #e0e0e0;">
-                            已激活 Bundle 层级排行
+                            已啟用 Bundle 層級排行
                         </div>
                         <div style="flex: 1; overflow-y: auto; overflow-x: hidden; padding: 5px;">
                             <div v-for="(bundle, bIndex) in (globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.bundles) || []"
@@ -1627,16 +1627,16 @@
                                         bundle.name }}</strong>
                                     <span
                                         style="font-size: calc(var(--base-font-size, 13px) - 3px); color: #999; margin-left: 10px; background: #444; padding: 1px 4px; border-radius: 4px;">{{
-                                        bundle.resourceCount }} 资源</span>
+                                        bundle.resourceCount }} 資源</span>
 
                                     <div style="flex: 1;"></div>
                                     <div
                                         style="font-size: calc(var(--base-font-size, 13px) - 3px); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; row-gap: 2px;">
-                                        <span style="color: #9e9e9e;" title="历史最低内存">最低: {{
+                                        <span style="color: #9e9e9e;" title="歷史最低記憶體">最低: {{
                                             formatBytes(bundle.minMemory) }}</span>
-                                        <span style="color: #FF9800;" title="历史最高内存">最高: {{
+                                        <span style="color: #FF9800;" title="歷史最高記憶體">最高: {{
                                             formatBytes(bundle.maxMemory) }}</span>
-                                        <span style="color: #03a9f4;" title="当前内存大小">当前: {{
+                                        <span style="color: #03a9f4;" title="目前記憶體大小">目前: {{
                                             formatBytes(bundle.currentMemory) }}<span v-if="bundle.trend === 'up'"
                                                 style="color: #f44336; margin-left: 2px;">↑</span><span
                                                 v-else-if="bundle.trend === 'down'"
@@ -1654,7 +1654,7 @@
                                                 <span class="truncate-text" style="flex: 1;">└ {{ bres.name }}</span>
                                                 <span @click.stop="locateResource(bres)"
                                                     style="cursor: pointer; font-size: calc(var(--base-font-size, 13px) - 2px); flex-shrink: 0; padding-left: 4px; opacity: 0.8; transition: opacity 0.2s;"
-                                                    title="在资源管理器中定位" onmouseover="this.style.opacity='1'"
+                                                    title="在資源管理員中定位" onmouseover="this.style.opacity='1'"
                                                     onmouseout="this.style.opacity='0.8'">🎯</span>
                                             </td>
                                             <td style="padding: 3px; color: #777;">{{ bres.type }}</td>
@@ -1666,53 +1666,53 @@
                             </div>
                             <div v-if="!(globalState.profiler && globalState.profiler.memoryStats && globalState.profiler.memoryStats.bundles)"
                                 style="text-align: center; padding: 20px; color: #666; font-size: calc(var(--base-font-size, 13px) - 1px);">
-                                等待探针传输数据...
+                                等待探針傳輸資料...
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tab 5: 渲染调试器 MVP -->
+            <!-- Tab 5: 渲染除錯器 MVP -->
             <div v-show="activeTab === 5" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 15px; box-sizing: border-box; background: #1a1a1a; overflow: hidden;">
                 <render-debugger @toggle="onRenderDebuggerToggle"
                     @locate-node="onRenderDebuggerLocate"></render-debugger>
             </div>
 
-            <!-- Tab 6: 偏好设置 (Two-Column Sidebar Layout) -->
+            <!-- Tab 6: 偏好設定 (Two-Column Sidebar Layout) -->
             <div v-show="activeTab === 6" class="setting-container">
-                <!-- 左侧侧边栏导航 -->
+                <!-- 左側側邊欄導覽 -->
                 <div class="setting-sidebar">
                     <div :class="['setting-menu-item', activeSettingSubTab === 'appearance' ? 'active' : '']" @click="activeSettingSubTab = 'appearance'">
                         <span>🎨</span>
-                        <span>外观与排版</span>
+                        <span>外觀與排版</span>
                     </div>
                     <div :class="['setting-menu-item', activeSettingSubTab === 'network-mcp' ? 'active' : '']" @click="activeSettingSubTab = 'network-mcp'">
                         <span>🌐</span>
-                        <span>网络与 AI</span>
+                        <span>網路與 AI</span>
                     </div>
                     <div :class="['setting-menu-item', activeSettingSubTab === 'media-res' ? 'active' : '']" @click="activeSettingSubTab = 'media-res'">
                         <span>🎥</span>
-                        <span>媒体与分辨率</span>
+                        <span>媒體與解析度</span>
                     </div>
                     <div :class="['setting-menu-item', activeSettingSubTab === 'logs-diag' ? 'active' : '']" @click="activeSettingSubTab = 'logs-diag'">
                         <span>📜</span>
-                        <span>日志与诊断</span>
+                        <span>日誌與診斷</span>
                     </div>
                 </div>
 
-                <!-- 右侧内容区域 -->
+                <!-- 右側內容區域 -->
                 <div class="setting-content">
-                    <!-- 1. 外观与排版 -->
+                    <!-- 1. 外觀與排版 -->
                     <div v-show="activeSettingSubTab === 'appearance'">
                         <div class="setting-card">
-                            <div class="setting-card-title">🎨 面板外观与查看器布局</div>
-                            <div class="setting-card-desc">配置 MCP Inspector 面板整体渲染尺寸、文字大小与检查器工具排版方向。</div>
+                            <div class="setting-card-title">🎨 面板外觀與檢視器佈局</div>
+                            <div class="setting-card-desc">設定 MCP Inspector 面板整體渲染尺寸、文字大小與檢查器工具排版方向。</div>
 
                             <div class="setting-row">
                                 <div class="setting-row-label">
-                                    <span>UI 界面缩放比例</span>
-                                    <span class="setting-row-hint">适应不同 DPI 屏幕或高分辨率显示器</span>
+                                    <span>UI 介面縮放比例</span>
+                                    <span class="setting-row-hint">適應不同 DPI 螢幕或高解析度顯示器</span>
                                 </div>
                                 <div style="display: flex; gap: 10px; align-items: center;">
                                     <input type="range" v-model.number="globalState.uiScale" min="0.5" max="1.5" step="0.05" style="width: 140px;">
@@ -1723,8 +1723,8 @@
 
                             <div class="setting-row">
                                 <div class="setting-row-label">
-                                    <span>全局基础字号</span>
-                                    <span class="setting-row-hint">面板控制文本的基准字号大小</span>
+                                    <span>全域基礎字號</span>
+                                    <span class="setting-row-hint">面板控制文字的基準字號大小</span>
                                 </div>
                                 <div style="display: flex; gap: 10px; align-items: center;">
                                     <input type="range" v-model.number="globalState.baseFontSize" min="5" max="20" step="1" style="width: 140px;">
@@ -1735,60 +1735,60 @@
 
                             <div class="setting-row">
                                 <div class="setting-row-label">
-                                    <span>检查器排布方向</span>
-                                    <span class="setting-row-hint">控制节点树和右侧属性面板的平铺模式</span>
+                                    <span>檢查器排佈方向</span>
+                                    <span class="setting-row-hint">控制節點樹和右側屬性面板的平鋪模式</span>
                                 </div>
                                 <div class="setting-segmented">
-                                    <button :class="['setting-segmented-btn', globalState.inspectorLayout === 'horizontal' ? 'active' : '']" @click="globalState.inspectorLayout = 'horizontal'">横向并排 (左右)</button>
-                                    <button :class="['setting-segmented-btn', globalState.inspectorLayout === 'vertical' ? 'active' : '']" @click="globalState.inspectorLayout = 'vertical'">纵向并排 (上下)</button>
+                                    <button :class="['setting-segmented-btn', globalState.inspectorLayout === 'horizontal' ? 'active' : '']" @click="globalState.inspectorLayout = 'horizontal'">橫向並排 (左右)</button>
+                                    <button :class="['setting-segmented-btn', globalState.inspectorLayout === 'vertical' ? 'active' : '']" @click="globalState.inspectorLayout = 'vertical'">縱向並排 (上下)</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 2. 网络与 AI -->
+                    <!-- 2. 網路與 AI -->
                     <div v-show="activeSettingSubTab === 'network-mcp'">
-                        <!-- 游戏 Webview 代理卡片 -->
+                        <!-- 遊戲 Webview 代理卡片 -->
                         <div class="setting-card">
-                            <div class="setting-card-title">🌐 游戏 Webview 网络代理设置</div>
-                            <div class="setting-card-desc">配置底层 Webview (persist:game-preview) 独立 Session 代理，隔离并防止污染 Cocos 编辑器本体。</div>
+                            <div class="setting-card-title">🌐 遊戲 Webview 網路代理設定</div>
+                            <div class="setting-card-desc">設定底層 Webview (persist:game-preview) 獨立 Session 代理，隔離並防止污染 Cocos 編輯器本體。</div>
 
                             <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
                                 <div style="display: flex; align-items: center; gap: 15px;">
                                     <span style="color: #aaa; width: 90px;">代理模式:</span>
                                     <select v-model="proxyForm.mode" @change="saveProxySettings" style="background:#111; color:#fff; padding:4px 8px; border-radius: 3px; border:1px solid #555; width: 220px; font-size: 12px;">
-                                        <option value="system">跟随系统 (System Default)</option>
-                                        <option value="direct">强制直连 (Direct - 绕过代理)</option>
-                                        <option value="custom">自定义代理 (Custom Server)</option>
+                                        <option value="system">跟隨系統 (System Default)</option>
+                                        <option value="direct">強制直連 (Direct - 繞過代理)</option>
+                                        <option value="custom">自訂代理 (Custom Server)</option>
                                     </select>
                                 </div>
 
                                 <div v-if="proxyForm.mode === 'custom'" style="display: flex; align-items: center; gap: 15px;">
-                                    <span style="color: #aaa; width: 90px;">代理服务器:</span>
+                                    <span style="color: #aaa; width: 90px;">代理伺服器:</span>
                                     <input type="text" v-model="proxyForm.server" @blur="saveProxySettings" placeholder="例如: http://127.0.0.1:7890" style="flex: 1; max-width: 300px; background:#111; color:#fff; padding:4px 8px; border-radius: 3px; border:1px solid #555; font-size: 12px;" />
                                 </div>
 
                                 <div v-if="proxyForm.mode === 'custom'" style="display: flex; align-items: center; gap: 10px;">
                                     <label style="cursor: pointer; display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 12px;">
                                         <input type="checkbox" v-model="proxyForm.bypassLocalhost" @change="saveProxySettings" />
-                                        自动对 localhost / 127.0.0.1 本地环回地址绕过代理
+                                        自動對 localhost / 127.0.0.1 本地迴環位址繞過代理
                                     </label>
                                 </div>
 
                                 <div style="display: flex; justify-content: flex-start; margin-top: 4px;">
                                     <button class="icon-btn" style="width: auto; padding: 5px 15px; font-size: 12px; background: #007acc; border-color: #007acc; color: #fff; font-weight: bold;" @click="saveProxySettings">
-                                        保存并应用代理配置
+                                        儲存並套用代理設定
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- MCP 客户端配置卡片 -->
+                        <!-- MCP 用戶端設定卡片 -->
                         <div class="setting-card">
-                            <div class="setting-card-title">🛡️ MCP 宿主 AI 客户端配置</div>
-                            <div class="setting-card-desc">自动检测与分发 MCP Inspector Bridge 工具链连接配置至宿主 AI 客户端。</div>
+                            <div class="setting-card-title">🛡️ MCP 宿主 AI 用戶端設定</div>
+                            <div class="setting-card-desc">自動偵測與分發 MCP Inspector Bridge 工具鏈連線設定至宿主 AI 用戶端。</div>
 
-                            <div v-if="globalState.mcpScanning" style="color: #ffb74d; margin-bottom: 10px;">正在扫描系统 AI 客户端配置...</div>
+                            <div v-if="globalState.mcpScanning" style="color: #ffb74d; margin-bottom: 10px;">正在掃描系統 AI 用戶端設定...</div>
 
                             <div v-if="!globalState.mcpScanning && globalState.mcpClientList.length > 0">
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
@@ -1802,42 +1802,42 @@
 
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #1b1b1c; padding: 8px 12px; border-radius: 4px; border: 1px solid #333;" v-if="globalState.mcpClientList[globalState.mcpSelectedClientId]">
                                     <div style="display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 12px;">
-                                        <span v-if="globalState.mcpClientList[globalState.mcpSelectedClientId].isError" style="color: #f44336;">🔴 配置损坏</span>
+                                        <span v-if="globalState.mcpClientList[globalState.mcpSelectedClientId].isError" style="color: #f44336;">🔴 設定損壞</span>
                                         <template v-else>
-                                            <span v-if="!globalState.mcpClientList[globalState.mcpSelectedClientId].isInstalled" style="color: #f44336;">🔴 未安装</span>
-                                            <span v-else-if="globalState.mcpClientList[globalState.mcpSelectedClientId].isConfigured" style="color: #4caf50;">🟢 已连通</span>
-                                            <span v-else style="color: #ff9800;">🟡 需验证配置</span>
+                                            <span v-if="!globalState.mcpClientList[globalState.mcpSelectedClientId].isInstalled" style="color: #f44336;">🔴 未安裝</span>
+                                            <span v-else-if="globalState.mcpClientList[globalState.mcpSelectedClientId].isConfigured" style="color: #4caf50;">🟢 已連通</span>
+                                            <span v-else style="color: #ff9800;">🟡 需驗證設定</span>
                                         </template>
                                     </div>
                                     <button :disabled="!globalState.mcpClientList[globalState.mcpSelectedClientId].isInstalled"
                                         :style="{ padding: '4px 14px', background: globalState.mcpClientList[globalState.mcpSelectedClientId].isInstalled ? '#007acc' : '#555', color: 'white', border: 'none', borderRadius: '3px', cursor: globalState.mcpClientList[globalState.mcpSelectedClientId].isInstalled ? 'pointer' : 'not-allowed', fontWeight:'bold', fontSize: '12px' }"
                                         @click="configureMcpClient(globalState.mcpSelectedClientId)">
-                                        一键配置
+                                        一鍵設定
                                     </button>
                                 </div>
 
                                 <details style="margin-bottom: 12px; border-top: 1px dashed #333; padding-top: 8px;">
-                                    <summary style="cursor: pointer; color: #aaa; user-select: none; margin-bottom: 8px; font-size: 12px; outline: none;">手动配置展开</summary>
+                                    <summary style="cursor: pointer; color: #aaa; user-select: none; margin-bottom: 8px; font-size: 12px; outline: none;">手動設定展開</summary>
 
                                     <div v-if="globalState.mcpClientList[globalState.mcpSelectedClientId] && globalState.mcpClientList[globalState.mcpSelectedClientId].path" style="margin-bottom: 10px;">
-                                        <div style="color: #aaa; font-size: 11px; margin-bottom: 4px;">配置存储路径:</div>
+                                        <div style="color: #aaa; font-size: 11px; margin-bottom: 4px;">設定儲存路徑:</div>
                                         <div style="display: flex; gap: 5px;">
                                             <input type="text" v-model="globalState.mcpClientList[globalState.mcpSelectedClientId].path" style="flex:1; background:#111; color:#bbb; border:1px solid #333; border-radius: 3px; padding: 4px; font-size: 11px;" />
-                                            <button style="padding: 2px 8px; background: #444; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 11px;" @click="copyMcpPath(globalState.mcpClientList[globalState.mcpSelectedClientId].path)">复制</button>
+                                            <button style="padding: 2px 8px; background: #444; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 11px;" @click="copyMcpPath(globalState.mcpClientList[globalState.mcpSelectedClientId].path)">複製</button>
                                         </div>
                                     </div>
 
                                     <div style="margin-bottom: 10px;">
                                         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4px;">
-                                            <div style="color: #aaa; font-size: 11px;">数据载荷:</div>
-                                            <button style="padding: 2px 8px; background: #444; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 11px;" @click="copyMcpPayload">复制 JSON</button>
+                                            <div style="color: #aaa; font-size: 11px;">資料載荷:</div>
+                                            <button style="padding: 2px 8px; background: #444; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 11px;" @click="copyMcpPayload">複製 JSON</button>
                                         </div>
                                         <textarea v-model="globalState.mcpPayload" style="width: 100%; height: 140px; background: #000; color: #4caf50; border: 1px solid #444; border-radius: 4px; padding: 6px; font-family: monospace; font-size: 11px; box-sizing: border-box; resize: vertical;"></textarea>
                                     </div>
                                 </details>
 
                                 <button style="width: 100%; padding: 7px; background: #333; color: #ccc; border: 1px solid #444; border-radius: 3px; cursor: pointer; text-align: center; font-size: 12px;" @click="configureMcpClient(-1)">
-                                    尝试向所有平台分发配置
+                                    嘗試向所有平台分發設定
                                 </button>
                             </div>
 
@@ -1847,44 +1847,44 @@
                         </div>
                     </div>
 
-                    <!-- 3. 媒体与分辨率 -->
+                    <!-- 3. 媒體與解析度 -->
                     <div v-show="activeSettingSubTab === 'media-res'">
-                        <!-- 🎥 录屏设置卡片 -->
+                        <!-- 🎥 錄影設定卡片 -->
                         <div class="setting-card">
-                            <div class="setting-card-title">🎥 视频录屏参数</div>
-                            <div class="setting-card-desc">配置视频录制帧率及导出分辨率倍率（以当前窗口分辨率计算）。</div>
+                            <div class="setting-card-title">🎥 影片錄影參數</div>
+                            <div class="setting-card-desc">設定影片錄製幀率及匯出解析度倍率（以目前視窗解析度計算）。</div>
 
                             <div style="display: flex; flex-direction: column; gap: 10px;">
                                 <div class="setting-row">
                                     <div class="setting-row-label">
-                                        <span>录制帧率</span>
-                                        <span class="setting-row-hint">较高帧率提高平滑度，但增大输出体积</span>
+                                        <span>錄製幀率</span>
+                                        <span class="setting-row-hint">較高幀率提高平滑度，但增大輸出體積</span>
                                     </div>
                                     <select v-model.number="globalState.recordFps" style="background:#111; color:#fff; padding:4px; border-radius: 3px; border:1px solid #555; width: 120px; font-size: 12px;">
                                         <option :value="15">15 FPS</option>
                                         <option :value="24">24 FPS</option>
-                                        <option :value="30">30 FPS (默认)</option>
+                                        <option :value="30">30 FPS (預設)</option>
                                         <option :value="60">60 FPS</option>
                                     </select>
                                 </div>
 
                                 <div class="setting-row">
                                     <div class="setting-row-label">
-                                        <span>分辨率倍率</span>
-                                        <span class="setting-row-hint">按视口尺寸按比例缩放渲染画质</span>
+                                        <span>解析度倍率</span>
+                                        <span class="setting-row-hint">按視口尺寸按比例縮放渲染畫質</span>
                                     </div>
                                     <select v-model.number="globalState.recordScale" style="background:#111; color:#fff; padding:4px; border-radius: 3px; border:1px solid #555; width: 120px; font-size: 12px;">
                                         <option :value="0.5">0.5x</option>
                                         <option :value="1.0">1.0x (原始)</option>
                                         <option :value="1.5">1.5x</option>
-                                        <option :value="2.0">2.0x (高清)</option>
+                                        <option :value="2.0">2.0x (高畫質)</option>
                                     </select>
                                 </div>
 
                                 <div class="setting-row">
                                     <div class="setting-row-label">
-                                        <span>保存视频格式</span>
-                                        <span class="setting-row-hint">选择 WebM 或 MP4 编码容器</span>
+                                        <span>儲存影片格式</span>
+                                        <span class="setting-row-hint">選擇 WebM 或 MP4 編碼容器</span>
                                     </div>
                                     <select v-model="globalState.recordFormat" style="background:#111; color:#fff; padding:4px; border-radius: 3px; border:1px solid #555; width: 120px; font-size: 12px;">
                                         <option value="webm">WebM (.webm)</option>
@@ -1894,48 +1894,48 @@
                             </div>
                         </div>
 
-                        <!-- 📐 自定义预览分辨率卡片 -->
+                        <!-- 📐 自訂預覽解析度卡片 -->
                         <div class="setting-card">
-                            <div class="setting-card-title">📐 自定义预览分辨率管理</div>
-                            <div class="setting-card-desc">添加自定义分辨率，将出现在顶部预览窗口下拉菜单中（全局生效，跨项目共享）。</div>
+                            <div class="setting-card-title">📐 自訂預覽解析度管理</div>
+                            <div class="setting-card-desc">新增自訂解析度，將出現在頂部預覽視窗下拉選單中（全域生效，跨專案共享）。</div>
 
                             <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                                <input v-model="newResName" placeholder="名称（选填）" style="background:#111; color:#fff; padding:4px 8px; border-radius:3px; border:1px solid #555; width:130px; font-size: 12px;">
-                                <input v-model="newResWidth" placeholder="宽" type="number" min="1" style="background:#111; color:#fff; padding:4px 8px; border-radius:3px; border:1px solid #555; width:70px; font-size: 12px;">
+                                <input v-model="newResName" placeholder="名稱（選填）" style="background:#111; color:#fff; padding:4px 8px; border-radius:3px; border:1px solid #555; width:130px; font-size: 12px;">
+                                <input v-model="newResWidth" placeholder="寬" type="number" min="1" style="background:#111; color:#fff; padding:4px 8px; border-radius:3px; border:1px solid #555; width:70px; font-size: 12px;">
                                 <span style="color:#888;">×</span>
                                 <input v-model="newResHeight" placeholder="高" type="number" min="1" style="background:#111; color:#fff; padding:4px 8px; border-radius:3px; border:1px solid #555; width:70px; font-size: 12px;">
-                                <button class="icon-btn" style="padding: 4px 12px; width: auto; font-size: 12px;" @click="addCustomResolution">添加</button>
+                                <button class="icon-btn" style="padding: 4px 12px; width: auto; font-size: 12px;" @click="addCustomResolution">新增</button>
                             </div>
 
                             <div v-if="customResolutions.length > 0" style="display: flex; flex-direction: column; gap: 6px;">
                                 <div v-for="res in customResolutions" :key="res.id" style="display: flex; align-items: center; gap: 8px; background: #1a1a1a; padding: 6px 10px; border-radius: 3px; border: 1px solid #333;">
                                     <template v-if="editingResId !== res.id">
                                         <span style="flex: 1; color: #ddd; font-size: 12px;">🏷️ {{ getResolutionDisplayName(res) }}</span>
-                                        <button class="icon-btn" style="padding: 2px 8px; width: auto; font-size: 11px;" @click="startEditResolution(res)" title="编辑">✏️</button>
-                                        <button class="icon-btn" style="padding: 2px 8px; width: auto; font-size: 11px;" @click="deleteCustomResolution(res.id)" title="删除">🗑️</button>
+                                        <button class="icon-btn" style="padding: 2px 8px; width: auto; font-size: 11px;" @click="startEditResolution(res)" title="編輯">✏️</button>
+                                        <button class="icon-btn" style="padding: 2px 8px; width: auto; font-size: 11px;" @click="deleteCustomResolution(res.id)" title="刪除">🗑️</button>
                                     </template>
                                     <template v-else>
-                                        <input v-model="editResName" placeholder="名称（选填）" style="background:#111; color:#fff; padding:3px 6px; border-radius:3px; border:1px solid #555; width:110px; font-size: 11px;">
+                                        <input v-model="editResName" placeholder="名稱（選填）" style="background:#111; color:#fff; padding:3px 6px; border-radius:3px; border:1px solid #555; width:110px; font-size: 11px;">
                                         <input v-model="editResWidth" type="number" min="1" style="background:#111; color:#fff; padding:3px 6px; border-radius:3px; border:1px solid #555; width:55px; font-size: 11px;">
                                         <span style="color:#888;">×</span>
                                         <input v-model="editResHeight" type="number" min="1" style="background:#111; color:#fff; padding:3px 6px; border-radius:3px; border:1px solid #555; width:55px; font-size: 11px;">
-                                        <button class="icon-btn" style="padding: 3px 8px; width: auto; font-size: 11px; background: #4caf50; border-color: #4caf50;" @click="saveEditResolution">保存</button>
+                                        <button class="icon-btn" style="padding: 3px 8px; width: auto; font-size: 11px; background: #4caf50; border-color: #4caf50;" @click="saveEditResolution">儲存</button>
                                         <button class="icon-btn" style="padding: 3px 8px; width: auto; font-size: 11px;" @click="cancelEditResolution">取消</button>
                                     </template>
                                 </div>
                             </div>
-                            <div v-else style="color: #666; font-size: 11px; margin-top: 6px;">暂无自定义分辨率，可在上方新增。</div>
+                            <div v-else style="color: #666; font-size: 11px; margin-top: 6px;">暫無自訂解析度，可在上方新增。</div>
                         </div>
                     </div>
 
-                    <!-- 4. 日志与诊断 -->
+                    <!-- 4. 日誌與診斷 -->
                     <div v-show="activeSettingSubTab === 'logs-diag'">
                         <div class="setting-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <div class="setting-card-title" style="margin-bottom: 0;">📜 MCP 通信运行日志</div>
+                                <div class="setting-card-title" style="margin-bottom: 0;">📜 MCP 通訊執行日誌</div>
                                 <div style="display: flex; gap: 5px;">
-                                    <button class="icon-btn" style="width: auto; padding: 2px 8px;" @click="globalState.mcpLogs = []">清空日志</button>
-                                    <button class="icon-btn" style="width: auto; padding: 2px 8px;" @click="copyMcpLogs">复制</button>
+                                    <button class="icon-btn" style="width: auto; padding: 2px 8px;" @click="globalState.mcpLogs = []">清空日誌</button>
+                                    <button class="icon-btn" style="width: auto; padding: 2px 8px;" @click="copyMcpLogs">複製</button>
                                 </div>
                             </div>
                             <div style="height: 420px; overflow-y: auto; background: #111; padding: 8px; font-family: monospace; font-size: 11px; border-radius: 3px; border: 1px solid #333;">
@@ -1944,7 +1944,7 @@
                                     <span style="margin-left:5px; font-weight:bold;">[{{log.type.toUpperCase()}}]</span>
                                     <span style="margin-left:5px; white-space: pre-wrap; word-break: break-all;">{{log.content}}</span>
                                 </div>
-                                <div v-if="globalState.mcpLogs.length === 0" style="color: #666; text-align: center; margin-top: 20px;">暂无通信日志数据</div>
+                                <div v-if="globalState.mcpLogs.length === 0" style="color: #666; text-align: center; margin-top: 20px;">暫無通訊日誌資料</div>
                             </div>
                         </div>
                     </div>
@@ -1958,7 +1958,7 @@
     <div v-if="isAtlasModalOpen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; flex-direction: column; overflow: hidden; font-family: sans-serif;">
         <!-- Header -->
         <div style="height: 40px; background: #222; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; box-sizing: border-box; flex-shrink: 0;">
-            <div style="color: #e0e0e0; font-size: 14px; font-weight: bold;">📸 动态图集快照 - 共 {{ atlasImages.length }} 张图集</div>
+            <div style="color: #e0e0e0; font-size: 14px; font-weight: bold;">📸 動態圖集快照 - 共 {{ atlasImages.length }} 張圖集</div>
             <button @click="isAtlasModalOpen = false" style="background: transparent; border: none; color: #aaa; cursor: pointer; font-size: 20px; outline: none; padding: 0;">&times;</button>
         </div>
         
@@ -1977,11 +1977,11 @@
                         padding: '4px',
                         boxSizing: 'border-box'
                      }">
-                    <div style="color: #888; font-size: 11px; margin-bottom: 4px; text-align: center;">图集快照 [{{ idx }}]</div>
+                    <div style="color: #888; font-size: 11px; margin-bottom: 4px; text-align: center;">圖集快照 [{{ idx }}]</div>
                     <img :src="img" style="width: 100%; height: auto; display: block; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #222 0% 50%) 50% / 20px 20px;" />
                 </div>
                 <div v-if="!atlasImages.length" style="color: #666; font-size: 12px; text-align: center; margin-top: 20px;">
-                    未提取到可用图集
+                    未提取到可用圖集
                 </div>
             </div>
             
@@ -1999,12 +1999,12 @@
                     <img :src="atlasImages[selectedAtlasIndex]" @load="onAtlasImageLoad" style="display: block; border: 1px solid #4caf50; box-shadow: 0 0 20px rgba(0,0,0,0.5); image-rendering: pixelated; max-width: none; user-select: none; pointer-events: none;" />
                 </div>
 
-                <!-- 缩放比例悬浮窗 -->
+                <!-- 縮放比例懸浮視窗 -->
                 <div v-if="atlasImages[selectedAtlasIndex]" style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 4px; font-size: 12px; color: #aaa; pointer-events: none;">
                     Zoom: {{ Math.round(atlasZoom * 100) }}%
                 </div>
                 
-                <div v-if="!atlasImages[selectedAtlasIndex]" style="color: #666; width: 100%; text-align: center; font-size: 14px;">请从左侧点击一张缩略图以查看原图</div>
+                <div v-if="!atlasImages[selectedAtlasIndex]" style="color: #666; width: 100%; text-align: center; font-size: 14px;">請從左側點擊一張縮圖以檢視原圖</div>
             </div>
         </div>
     </div>

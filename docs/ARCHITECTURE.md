@@ -1,51 +1,51 @@
-# 架构与协议参考 (ARCHITECTURE.md)
+# 架構與協定參考 (ARCHITECTURE.md)
 
-> 本文档从历史设计规范（原 `specs/` 与 `docs/superpowers/`）中抽离与项目维护密切相关的**架构决策、协议约定与关键常量**，作为后续开发的速查参考。
-> 功能清单与用户指南见 `README.md`；版本变更记录见 `UPDATE_LOG.md`；MCP 脚本系统 cc 拦截设计见 `DESIGN.md`；用户脚本使用指南见 `docs/user-script-guide.md`。
+> 本文件從歷史設計規範（原 `specs/` 與 `docs/superpowers/`）中抽離與專案維護密切相關的**架構決策、協定約定與關鍵常數**，作為後續開發的速查參考。
+> 功能清單與使用者指南見 `README.md`；版本變更記錄見 `UPDATE_LOG.md`；MCP 腳本系統 cc 攔截設計見 `DESIGN.md`；使用者腳本使用指南見 `docs/user-script-guide.md`。
 
 ---
 
-## 1. 进程与通信拓扑
+## 1. 行程與通訊拓撲
 
-插件采用「主进程 (Main) — 面板 (Vue Renderer) — 游戏 Webview/探针」三层结构：
+外掛採用「主行程 (Main) — 面板 (Vue Renderer) — 遊戲 Webview／探針」三層結構：
 
-- **主进程**：MCP WebSocket 服务、CDP 日志监听、原生 Dialog、代理管理（`src/main.ts`、`src/ipc-router.ts`、`src/cdp-log-listener.ts`、`src/proxy-manager.ts`）。
-- **面板**：Vue 3 双分栏 UI，通过 `Editor.Ipc` 与主进程通信，通过 `<webview>`/`BrowserView` 承载游戏预览（`src/panel/`）。
-- **游戏侧探针**：由 `src/preload.ts` 无侵入注入 `window.__mcp*` 全局钩子（crawler / picker / render-debugger / profiler / memory / engine-helper），提供节点树、属性、拾取、渲染调试等运行时能力。
+- **主行程**：MCP WebSocket 服務、CDP 日誌監聽、原生 Dialog、代理管理（`src/main.ts`、`src/ipc-router.ts`、`src/cdp-log-listener.ts`、`src/proxy-manager.ts`）。
+- **面板**：Vue 3 雙分欄 UI，透過 `Editor.Ipc` 與主行程通訊，透過 `<webview>`/`BrowserView` 承載遊戲預覽（`src/panel/`）。
+- **遊戲側探針**：由 `src/preload.ts` 無侵入注入 `window.__mcp*` 全域勾點（crawler / picker / render-debugger / profiler / memory / engine-helper），提供節點樹、屬性、拾取、渲染除錯等執行期能力。
 
-**固定端口/服务约定**：
+**固定連接埠／服務約定**：
 
-| 服务 | 地址 |
+| 服務 | 位址 |
 |---|---|
-| MCP WebSocket (JSON-RPC) | `ws://localhost:4456`（多实例时动态递增，见 §2） |
-| Cocos 预览服务器 | `http://localhost:7456/`（Build 模式为 `http://localhost:7456/build/`） |
+| MCP WebSocket (JSON-RPC) | `ws://localhost:4456`（多實例時動態遞增，見 §2） |
+| Cocos 預覽伺服器 | `http://localhost:7456/`（Build 模式為 `http://localhost:7456/build/`） |
 
 ---
 
-## 2. MCP 多实例动态端口协议
+## 2. MCP 多實例動態連接埠協定
 
-应对同时开启多个 Cocos Creator 编辑器实例时的 `EADDRINUSE` 冲突：
+應對同時開啟多個 Cocos Creator 編輯器實例時的 `EADDRINUSE` 衝突：
 
-- **动态分配**：默认从 `4456` 起，绑定遇到 `EADDRINUSE` 自动 `port++` 重试（无硬阈值，直至系统上限 65535）。
-- **前端探测**：MCP 客户端默认连接 `ws://localhost:4456`；当 `_activePort` 为 `null` 时，分片并发 ping 探测 **4456–4556**（100 端口）范围内的存活节点。
-- **白名单展示**：面板状态区展示真实可用端口，推荐范围 **4456–4466**（超过该范围的实例不保证 UI 完整呈现）。
-- **心跳元数据注入**：ping/pong 载荷除保活外夹带工程特征，供 AI 识别目标项目实例：
+- **動態分配**：預設從 `4456` 起，繫結遇到 `EADDRINUSE` 自動 `port++` 重試（無硬閾值，直至系統上限 65535）。
+- **前端探測**：MCP 用戶端預設連線 `ws://localhost:4456`；當 `_activePort` 為 `null` 時，分片並行 ping 探測 **4456–4556**（100 連接埠）範圍內的存活節點。
+- **白名單顯示**：面板狀態區顯示真實可用連接埠，推薦範圍 **4456–4466**（超過該範圍的實例不保證 UI 完整呈現）。
+- **心跳中繼資料注入**：ping/pong 載荷除保活外夾帶專案特徵，供 AI 識別目標專案實例：
   ```json
   { "type": "pong", "port": 4458, "projectPath": "C:/games/demo", "projectName": "demo" }
   ```
-  `projectPath` 来自 `Editor.Project.path`，取不到时用路径末两级目录兜底。
-- **AI 寻址状态机**：内部变量 `_activePort`；探测仅 1 个存活节点时自动绑定并透明转发；探测到 >1 个节点时**阻断工具执行**并抛出警告，要求 AI 先调用 `set_active_instance(port)` 指定目标端口。
-- **MCP 工具**：`get_active_instances`（扫描活跃端口）、`set_active_instance`（绑定指定端口）、`refresh_preview`（刷新游戏预览）。
+  `projectPath` 來自 `Editor.Project.path`，取不到時用路徑末兩級目錄兜底。
+- **AI 定址狀態機**：內部變數 `_activePort`；探測僅 1 個存活節點時自動繫結並透明轉發；探測到 >1 個節點時**阻斷工具執行**並拋出警告，要求 AI 先呼叫 `set_active_instance(port)` 指定目標連接埠。
+- **MCP 工具**：`get_active_instances`（掃描活躍連接埠）、`set_active_instance`（繫結指定連接埠）、`refresh_preview`（重新整理遊戲預覽）。
 
 ---
 
-## 3. 运行时日志采集架构（CDP 主方案 + 注入降级）
+## 3. 執行期日誌採集架構（CDP 主方案 + 注入降級）
 
-Webview 预览日志捕获经历过「注入 Proxy 包装」→「CDP 被动监听」的迁移，最终双轨并存：
+Webview 預覽日誌擷取經歷過「注入 Proxy 包裝」→「CDP 被動監聽」的遷移，最終雙軌並存：
 
 ### 3.1 CDP 主方案（`src/cdp-log-listener.ts`）
-- 对 `<webview>` 调用 `debugger.attach('1.3')` → `sendCommand('Runtime.enable')` → 监听 `debugger.on('message')` 中的 **`Runtime.consoleAPICalled`** 事件，实时 push 到 buffer（无需轮询）。
-- 从 `params.stackTrace.callFrames[0]` 提取**真实源文件** url / lineNumber / columnNumber，保留 DevTools 源归属。
+- 對 `<webview>` 呼叫 `debugger.attach('1.3')` → `sendCommand('Runtime.enable')` → 監聽 `debugger.on('message')` 中的 **`Runtime.consoleAPICalled`** 事件，即時 push 到 buffer（無需輪詢）。
+- 從 `params.stackTrace.callFrames[0]` 提取**真實原始檔** url / lineNumber / columnNumber，保留 DevTools 來源歸屬。
 - 事件格式：
   ```json
   {
@@ -58,117 +58,117 @@ Webview 预览日志捕获经历过「注入 Proxy 包装」→「CDP 被动监�
     }
   }
   ```
-- 参数序列化：`normalizeType` / `serializeArgs` 将 RemoteObject 转为可读字符串。
+- 參數序列化：`normalizeType` / `serializeArgs` 將 RemoteObject 轉為可讀字串。
 
-### 3.2 注入降级方案
-- CDP 附加失败（如用户已打开 DevTools 占用 debugger）时自动降级：`executeJavaScript(INJECTION_SCRIPT)` 用 Proxy 包装 `console.*` / `cc.*`，日志写入 `window.__mcpLogBuffer`，`getCdpLogs()` 轮询读取。
-- 同时监听 `debugger.on('detach')`：debugger 被 DevTools 抢占时自动切回注入方案。
-- 注入脚本以 `//# sourceURL=mcp-log-capture.js` 命名；buffer 上限 **500 条**防爆，单条消息截断 `MAX_MSG_LEN=300`。
+### 3.2 注入降級方案
+- CDP 附加失敗（如使用者已開啟 DevTools 佔用 debugger）時自動降級：`executeJavaScript(INJECTION_SCRIPT)` 用 Proxy 包裝 `console.*` / `cc.*`，日誌寫入 `window.__mcpLogBuffer`，`getCdpLogs()` 輪詢讀取。
+- 同時監聽 `debugger.on('detach')`：debugger 被 DevTools 搶佔時自動切回注入方案。
+- 注入腳本以 `//# sourceURL=mcp-log-capture.js` 命名；buffer 上限 **500 條**防爆，單條訊息截斷 `MAX_MSG_LEN=300`。
 
-### 3.3 已知环境结论（历史验证）
-- 在此插件环境中，「零侵入」方案均不可用：`<webview>` 的 `debugger.attach → Runtime.enable` 事件**不派发**、`webContents.on('console-message')` **不触发** → 唯一可靠方式是页面内注入（BrowserView 场景则用原生 `console-message` 事件）。
-- 对外接口：`initCdpLogListener(silent)` / `getCdpLogs(tail, level)` / `getCdpStatus()`（CDP 模式下 `method="cdp-debugger"`）/ `detachCdpListener()`。
-- IPC 通道：`query-cdp-logs`（`main.ts` handler，`ipc-router.ts` 有快捷路径）。
-- **日志来源追踪**：`parseCallerSource` 从 `Error.stack` 提取调用方 file / line / column，用于 MCP 日志面板展示来源归属。
+### 3.3 已知環境結論（歷史驗證）
+- 在此外掛環境中，「零侵入」方案均不可用：`<webview>` 的 `debugger.attach → Runtime.enable` 事件**不派發**、`webContents.on('console-message')` **不觸發** → 唯一可靠方式是頁面內注入（BrowserView 場景則用原生 `console-message` 事件）。
+- 對外介面：`initCdpLogListener(silent)` / `getCdpLogs(tail, level)` / `getCdpStatus()`（CDP 模式下 `method="cdp-debugger"`）/ `detachCdpListener()`。
+- IPC 通道：`query-cdp-logs`（`main.ts` handler，`ipc-router.ts` 有快捷路徑）。
+- **日誌來源追蹤**：`parseCallerSource` 從 `Error.stack` 提取呼叫方 file / line / column，用於 MCP 日誌面板顯示來源歸屬。
 
 ---
 
-## 4. Webview 独立网络代理
+## 4. Webview 獨立網路代理
 
-- **Session 隔离**：`<webview>` 挂载 `partition="persist:game-preview"`，主进程经 `session.fromPartition('persist:game-preview')` 获取独立 session，代理配置仅作用于游戏预览流量，不污染编辑器本体。
-- **代理模式**：`system`（跟随系统）/ `direct`（强制直连）/ `custom`（自定义，如 `http://127.0.0.1:7890`、`socks5://127.0.0.1:1080`）。
-- **Localhost 避让**：`custom` 模式下 `proxyBypassRules` 默认 `localhost;127.0.0.1;<loopback>`，保证本地预览 HTML 直连。
-- **配置结构**：
+- **Session 隔離**：`<webview>` 掛載 `partition="persist:game-preview"`，主行程經 `session.fromPartition('persist:game-preview')` 取得獨立 session，代理設定僅作用於遊戲預覽流量，不污染編輯器本體。
+- **代理模式**：`system`（跟隨系統）／ `direct`（強制直連）／ `custom`（自訂，如 `http://127.0.0.1:7890`、`socks5://127.0.0.1:1080`）。
+- **Localhost 避讓**：`custom` 模式下 `proxyBypassRules` 預設 `localhost;127.0.0.1;<loopback>`，保證本地預覽 HTML 直連。
+- **設定結構**：
   ```typescript
   interface WebviewProxyConfig {
     mode: 'system' | 'direct' | 'custom';
-    server?: string;          // 代理服务器地址
-    bypassLocalhost: boolean; // 是否直连本地环回地址（默认 true）
+    server?: string;          // 代理伺服器位址
+    bypassLocalhost: boolean; // 是否直連本地迴圈位址（預設 true）
   }
   ```
-- **IPC 通道**：`mcp-set-webview-proxy`（应用配置）/ `mcp-get-webview-proxy`（查询当前配置）；模块为 `src/proxy-manager.ts` 的 `applyWebviewProxy(config)`。面板侧 LocalStorage 持久化。
+- **IPC 通道**：`mcp-set-webview-proxy`（套用設定）／ `mcp-get-webview-proxy`（查詢目前設定）；模組為 `src/proxy-manager.ts` 的 `applyWebviewProxy(config)`。面板側 LocalStorage 持久化。
 
 ---
 
-## 5. 运行模式与预览加载
+## 5. 執行模式與預覽載入
 
-- **`globalState.runMode` 三态**：
-  - `'preview'`：`http://localhost:${previewPort}`，场景未激活时刷新被拦截（`isEditorSceneActive` 校验）。
-  - `'build'`：`http://localhost:${previewPort}/build/`，加载前用 HTTP 探针检测 `/build/` Web 服务路由是否已激活（识别 `GameCanvas` / `cocos2d-js` 等签名，排除 Express 404 与预览回退页伪 200）。
-  - `'custom'`：直接加载 `customUrl`。
-- **切换防抖**：300ms 防抖重置 + `isSwitchingMode` 完成保护（500ms）+ 切换前 `wv.stop()`。
-- **历史 bug 根因（已验证）**：
-  1. 静态 inline `position: relative` 与动态 `gameContainerStyle` 的 `position: absolute` CSS 碰撞，导致游戏容器被 `overflow: hidden` 裁剪隐藏 —— 需保持两处 position 语义一致。
-  2. webview 首次 `loadURL` 必须等 `dom-ready`（`isWebviewDomReady`）后再触发，否则加载失败。
+- **`globalState.runMode` 三態**：
+  - `'preview'`：`http://localhost:${previewPort}`，場景未啟用時重新整理被攔截（`isEditorSceneActive` 校驗）。
+  - `'build'`：`http://localhost:${previewPort}/build/`，載入前用 HTTP 探針偵測 `/build/` Web 服務路由是否已啟用（識別 `GameCanvas` / `cocos2d-js` 等簽名，排除 Express 404 與預覽回退頁偽 200）。
+  - `'custom'`：直接載入 `customUrl`。
+- **切換防抖**：300ms 防抖重設 + `isSwitchingMode` 完成保護（500ms）+ 切換前 `wv.stop()`。
+- **歷史 bug 根因（已驗證）**：
+  1. 靜態 inline `position: relative` 與動態 `gameContainerStyle` 的 `position: absolute` CSS 碰撞，導致遊戲容器被 `overflow: hidden` 裁剪隱藏 —— 需保持兩處 position 語意一致。
+  2. webview 首次 `loadURL` 必須等 `dom-ready`（`isWebviewDomReady`）後再觸發，否則載入失敗。
 
 ---
 
-## 6. 节点 PSD 导出坐标转换
+## 6. 節點 PSD 匯出座標轉換
 
-双端协同：游戏侧（探针）DFS 遍历节点树 + Canvas 栅格化 Sprite/Label → 面板侧 `ag-psd` 打包 → 主进程原生 Dialog 保存。
+雙端協同：遊戲側（探針）DFS 走訪節點樹 + Canvas 柵格化 Sprite/Label → 面板側 `ag-psd` 打包 → 主行程原生 Dialog 儲存。
 
-- **坐标系差异**：Cocos 左下角原点、Y 轴向上、有 Anchor 锚点；PSD 左上角原点、Y 轴向下、图层仅矩形边界（left/top/width/height）。
-- **转换公式**（以选中根节点 Canvas 尺寸 `(rootWidth, rootHeight)` 与锚点 `(rootAnchorX, rootAnchorY)` 为基准面）：
+- **座標系差異**：Cocos 左下角原點、Y 軸向上、有 Anchor 錨點；PSD 左上角原點、Y 軸向下、圖層僅矩形邊界（left/top/width/height）。
+- **轉換公式**（以選取根節點 Canvas 尺寸 `(rootWidth, rootHeight)` 與錨點 `(rootAnchorX, rootAnchorY)` 為基準面）：
   ```
   x_psd = x_local_to_root + rootAnchorX * rootWidth
   y_psd = rootHeight - (y_local_to_root + rootAnchorY * rootHeight)
   ```
-- 取子节点世界包围盒 4 顶点映射后的 min/max 确定图层 AABB：`left = min(x)`、`top = min(y)`、宽高取差值。
-- 主进程 IPC 保存 PSD 文件（`psd-save-file` 相关通道），`NodeInspector` 提供 📂 导出按钮，`useNodeSystem.exportNodeAsPsd` 编排全流程。
+- 取子節點世界包圍盒 4 頂點映射後的 min/max 確定圖層 AABB：`left = min(x)`、`top = min(y)`、寬高取差值。
+- 主行程 IPC 儲存 PSD 檔案（`psd-save-file` 相關通道），`NodeInspector` 提供 📂 匯出按鈕，`useNodeSystem.exportNodeAsPsd` 編排全流程。
 
 ---
 
-## 7. 录屏数据流
+## 7. 錄影資料流
 
-- 面板点击 📹 → `webview.send('record-command', { action: 'start', fps, scale })`；再次点击 → `webview.send('record-command', 'stop')`。
-- 探针侧：检查 GameCanvas → 创建 **OffscreenCanvas 双缓冲缩放**（按 scale 拉伸帧）→ `MediaRecorder` 录制流。
-- 停止后：`mediaRecorder.stop()` → FileReader 读取为 `ArrayBuffer` → `ipcRenderer.sendToHost('record-complete', arrayBuffer)`。
-- 面板侧：`Editor.Ipc.sendToMain('show-save-video-dialog')` → 主进程 `dialog.showSaveDialog`（默认 `video-<timestamp>.webm`）→ 返回 filePath → 面板 `fs.writeFileSync(filePath, Buffer.from(arrayBuffer))`。
-- 录制状态机与帧率/分辨率缩放设置由 `useGameView.ts` 与 `index.html` 录制按钮区管理。
+- 面板點擊 📹 → `webview.send('record-command', { action: 'start', fps, scale })`；再次點擊 → `webview.send('record-command', 'stop')`。
+- 探針側：檢查 GameCanvas → 建立 **OffscreenCanvas 雙緩衝縮放**（按 scale 拉伸影格）→ `MediaRecorder` 錄製串流。
+- 停止後：`mediaRecorder.stop()` → FileReader 讀取為 `ArrayBuffer` → `ipcRenderer.sendToHost('record-complete', arrayBuffer)`。
+- 面板側：`Editor.Ipc.sendToMain('show-save-video-dialog')` → 主行程 `dialog.showSaveDialog`（預設 `video-<timestamp>.webm`）→ 回傳 filePath → 面板 `fs.writeFileSync(filePath, Buffer.from(arrayBuffer))`。
+- 錄製狀態機與影格率／解析度縮放設定由 `useGameView.ts` 與 `index.html` 錄製按鈕區管理。
 
 ---
 
-## 8. 用户脚本系统协议
+## 8. 使用者腳本系統協定
 
-- **元数据块**：脚本以 `// ==McpScript==` / `// ==/McpScript==` 包裹头部声明：
+- **中繼資料區塊**：腳本以 `// ==McpScript==` / `// ==/McpScript==` 包裹標頭宣告：
 
-  | 字段 | 必填 | 说明 |
+  | 欄位 | 必填 | 說明 |
   |---|---|---|
-  | `@name` | 是 | 脚本显示名称 |
-  | `@version` | 是 | 语义化版本号 |
-  | `@description` | 否 | 功能简述 |
+  | `@name` | 是 | 腳本顯示名稱 |
+  | `@version` | 是 | 語意化版本號 |
+  | `@description` | 否 | 功能簡述 |
   | `@author` | 否 | 作者 |
-  | `@grant` | 否 | 所需权限，可多个；无 grant 的脚本仅能使用 `mcp.log / warn / error` |
+  | `@grant` | 否 | 所需權限，可多個；無 grant 的腳本僅能使用 `mcp.log / warn / error` |
 
-- **grant 权限示例**：`input_simulation`（输入模拟）、`cc_api`（引擎 API）、`persistent`（持久化存储）。
-- **运行 API**：`mcp.*`（log / warn / error / runInGame 等）；游戏侧执行通过 `fn.toString()` 序列化后注入 Webview 重新解析，自动绑定全局 `cc`。
-- **cc 安全拦截**：面板侧外层作用域将 `cc` 形参绑定为拦截 Proxy，直接调用即抛出友好报错（详见 `DESIGN.md`）。
-- **文件与持久化**：脚本文件 `extensions/<name>.user.js`（插件目录内）；状态持久化 `profile://project/mcp-scripts.json`。
-- **调试定位**：执行尾部注入 `//# sourceURL=mcp-script:///<fileName>`，支持 DevTools 源码映射与断点。
-- 相关 IPC：`mcp-inspector-bridge:script-register-tool` / `script-unregister-tool` / `script-save-file` / `script-import-dialog` / `script-export-file` / `script-delete-file`。
+- **grant 權限範例**：`input_simulation`（輸入模擬）、`cc_api`（引擎 API）、`persistent`（持久化儲存）。
+- **執行 API**：`mcp.*`（log / warn / error / runInGame 等）；遊戲側執行透過 `fn.toString()` 序列化後注入 Webview 重新解析，自動繫結全域 `cc`。
+- **cc 安全攔截**：面板側外層作用域將 `cc` 形參繫結為攔截 Proxy，直接呼叫即拋出友善報錯（詳見 `DESIGN.md`）。
+- **檔案與持久化**：腳本檔案 `extensions/<name>.user.js`（外掛目錄內）；狀態持久化 `profile://project/mcp-scripts.json`。
+- **除錯定位**：執行尾部注入 `//# sourceURL=mcp-script:///<fileName>`，支援 DevTools 原始碼映射與中斷點。
+- 相關 IPC：`mcp-inspector-bridge:script-register-tool` / `script-unregister-tool` / `script-save-file` / `script-import-dialog` / `script-export-file` / `script-delete-file`。
 
 ---
 
-## 9. 关键常量与全局钩子速查
+## 9. 關鍵常數與全域勾點速查
 
-| 类别 | 名称/值 | 说明 |
+| 類別 | 名稱／值 | 說明 |
 |---|---|---|
-| 端口 | `4456` | MCP WebSocket 起始端口 |
-| 端口 | `4456–4556` | 前端探测范围（100 端口） |
-| 端口 | `4456–4466` | 面板白名单展示范围 |
-| 端口 | `7456` | Cocos 预览服务器 |
-| 日志 | `window.__mcpLogBuffer` | 注入降级方案的缓冲全局数组 |
-| 日志 | `MAX_BUFFER = 500` | 日志缓冲上限（防爆） |
-| 日志 | `MAX_MSG_LEN = 300` | 单条日志截断长度 |
-| 日志 | `mcp-log-capture.js` | 注入脚本 sourceURL 命名 |
-| 性能 | `FRAME_TIME_WINDOW = 600` | 性能叠加框帧时间环形缓冲区 |
-| 性能 | `__mcpCountNodes` | 场景节点计数全局钩子 |
-| 拾取 | `__mcpNodePicker` | 节点拾取器开关钩子（`enable`/`disable`） |
-| 渲染调试 | `__mcpRenderDebuggerHook` | 渲染调试器 AOP 钩子（`injectHooks`/`restoreHooks`） |
-| 模拟点击 | `pointer-events: none; z-index: 2147483647` | 视觉动效层样式（不拦截交互、置顶） |
-| MCP 日志 | `mcp-inspector-bridge:mcp-log` | 面板 MCP 操作日志 IPC |
-| 刷新预览 | `mcp-refresh-preview` | `refresh_preview` 工具对应的 IPC 路由（`TOOL_IPC_MAP` 机制） |
-| 代理 | `mcp-set-webview-proxy` / `mcp-get-webview-proxy` | 代理配置 IPC |
-| 代理 | `persist:game-preview` | Webview 独立 Session Partition |
-| 录屏 | `record-command` / `record-complete` | 录屏控制/完成 IPC channel |
-| 录屏 | `show-save-video-dialog` | 主进程保存对话框 IPC |
+| 連接埠 | `4456` | MCP WebSocket 起始連接埠 |
+| 連接埠 | `4456–4556` | 前端探測範圍（100 連接埠） |
+| 連接埠 | `4456–4466` | 面板白名單顯示範圍 |
+| 連接埠 | `7456` | Cocos 預覽伺服器 |
+| 日誌 | `window.__mcpLogBuffer` | 注入降級方案的緩衝全域陣列 |
+| 日誌 | `MAX_BUFFER = 500` | 日誌緩衝上限（防爆） |
+| 日誌 | `MAX_MSG_LEN = 300` | 單條日誌截斷長度 |
+| 日誌 | `mcp-log-capture.js` | 注入腳本 sourceURL 命名 |
+| 效能 | `FRAME_TIME_WINDOW = 600` | 效能疊加框影格時間環形緩衝區 |
+| 效能 | `__mcpCountNodes` | 場景節點計數全域勾點 |
+| 拾取 | `__mcpNodePicker` | 節點拾取器開關勾點（`enable`/`disable`） |
+| 渲染除錯 | `__mcpRenderDebuggerHook` | 渲染除錯器 AOP 勾點（`injectHooks`/`restoreHooks`） |
+| 模擬點擊 | `pointer-events: none; z-index: 2147483647` | 視覺動效層樣式（不攔截互動、置頂） |
+| MCP 日誌 | `mcp-inspector-bridge:mcp-log` | 面板 MCP 操作日誌 IPC |
+| 重新整理預覽 | `mcp-refresh-preview` | `refresh_preview` 工具對應的 IPC 路由（`TOOL_IPC_MAP` 機制） |
+| 代理 | `mcp-set-webview-proxy` / `mcp-get-webview-proxy` | 代理設定 IPC |
+| 代理 | `persist:game-preview` | Webview 獨立 Session Partition |
+| 錄影 | `record-command` / `record-complete` | 錄影控制／完成 IPC channel |
+| 錄影 | `show-save-video-dialog` | 主行程儲存對話框 IPC |

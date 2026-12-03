@@ -12,7 +12,7 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
     const selectedResolution = ref('FIT');
     const isLandscape = ref(false);
     
-    // --- 自定义分辨率 ---
+    // --- 自訂解析度 ---
     const customResolutions: any = ref([]);
     const editingResId: any = ref(null);
     const newResName = ref('');
@@ -111,7 +111,7 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
             if (isVertical) {
                 const deltaY = (e.clientY - startY) / (globalState.uiScale || 1.0);
                 const newHeight = startHeight + deltaY;
-                // 高度上限取自 Tab 0 布局容器（面板运行于 Shadow DOM，且旧查询类名在模板中已不存在，禁止 document 查询）
+                // 高度上限取自 Tab 0 佈局容器（面板執行於 Shadow DOM，且舊查詢類名在範本中已不存在，禁止 document 查詢）
                 const wrapCtx: any = inspectorWrapRef && inspectorWrapRef.value ? inspectorWrapRef.value : null;
                 const maxH = wrapCtx ? (wrapCtx.clientHeight - 150) : 9999;
                 
@@ -144,16 +144,16 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
         document.addEventListener('mouseup', onMouseUp);
     };
 
-    // --- 内置分辨率选项定义 ---
+    // --- 內建解析度選項定義 ---
     const BUILTIN_RESOLUTION_GROUPS = [
         {
             label: null as string | null,
             options: [
-                { value: 'FIT', text: '自动充满 (Fit Window)' }
+                { value: 'FIT', text: '自動填滿 (Fit Window)' }
             ]
         },
         {
-            label: 'iOS/iPadOS 阵营',
+            label: 'iOS/iPadOS 陣營',
             options: [
                 { value: '1290x2796', text: 'iPhone 16 Pro Max/15 Pro Max (2796x1290)' },
                 { value: '1206x2622', text: 'iPhone 16 Pro (2622x1206)' },
@@ -165,38 +165,38 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
             ]
         },
         {
-            label: '安卓直板手机',
+            label: 'Android 直板手機',
             options: [
-                { value: '1440x3176', text: '华为Mate 70 Pro+ (3176x1440)' },
-                { value: '1440x3088', text: '三星Galaxy S24 Ultra (3088x1440)' },
-                { value: '1440x3200', text: '主流2K旗舰标杆 (3200x1440)' },
-                { value: '1080x2340', text: '三星Galaxy S24/A55 (2340x1080)' },
-                { value: '1644x3840', text: '索尼Xperia 1 VI 全屏 (3840x1644)' },
-                { value: '1440x3120', text: '中兴Axon 60 Ultra/全面屏 (3120x1440)' },
-                { value: '1240x2772', text: '主流1.5K中端标杆 (2772x1240)' },
-                { value: '720x1600', text: '入门机基准下限测试 (1600x720)' },
+                { value: '1440x3176', text: '華為 Mate 70 Pro+ (3176x1440)' },
+                { value: '1440x3088', text: '三星 Galaxy S24 Ultra (3088x1440)' },
+                { value: '1440x3200', text: '主流 2K 旗艦標竿 (3200x1440)' },
+                { value: '1080x2340', text: '三星 Galaxy S24/A55 (2340x1080)' },
+                { value: '1644x3840', text: 'Sony Xperia 1 VI 全螢幕 (3840x1644)' },
+                { value: '1440x3120', text: '中興 Axon 60 Ultra/全螢幕 (3120x1440)' },
+                { value: '1240x2772', text: '主流 1.5K 中階標竿 (2772x1240)' },
+                { value: '720x1600', text: '入門機基準下限測試 (1600x720)' },
             ]
         },
         {
-            label: '折叠屏全形态',
+            label: '摺疊螢幕全型態',
             options: [
-                { value: '1080x2440', text: '华为Mate X6 (外屏 2440x1080)' },
-                { value: '2230x2460', text: '华为Mate X6 (内屏 2460x2230)' },
-                { value: '904x2316', text: '三星Z Fold6 (外屏 2316x904)' },
-                { value: '2160x2592', text: '三星Z Fold6 (内屏 2592x2160)' },
-                { value: '2200x2480', text: '华为Mate Xs 2 (外折单屏 2480x2200)' },
-                { value: '1080x2640', text: '三星Z Flip6/竖折 (内屏 2640x1080)' },
-                { value: '2700x3120', text: '华为Mate XT (三折展开 3120x2700)' },
+                { value: '1080x2440', text: '華為 Mate X6 (外螢幕 2440x1080)' },
+                { value: '2230x2460', text: '華為 Mate X6 (內螢幕 2460x2230)' },
+                { value: '904x2316', text: '三星 Z Fold6 (外螢幕 2316x904)' },
+                { value: '2160x2592', text: '三星 Z Fold6 (內螢幕 2592x2160)' },
+                { value: '2200x2480', text: '華為 Mate Xs 2 (外摺單螢幕 2480x2200)' },
+                { value: '1080x2640', text: '三星 Z Flip6/直摺 (內螢幕 2640x1080)' },
+                { value: '2700x3120', text: '華為 Mate XT (三摺展開 3120x2700)' },
             ]
         },
         {
-            label: '平板游戏横态',
+            label: '平板遊戲橫態',
             options: [
-                { value: '1840x2880', text: '华为MatePad Pro 13.2" (2880x1840)' },
-                { value: '1848x3088', text: '三星Tab S10 Ultra (3088x1848)' },
-                { value: '1440x2560', text: '联想Y700 游戏专属平板 (2560x1440)' },
-                { value: '1200x2000', text: '联想小新Pad/主销级 (2000x1200)' },
-                { value: '1200x1920', text: '亚马逊Fire HD 10/出海基准 (1920x1200)' },
+                { value: '1840x2880', text: '華為 MatePad Pro 13.2" (2880x1840)' },
+                { value: '1848x3088', text: '三星 Tab S10 Ultra (3088x1848)' },
+                { value: '1440x2560', text: '聯想 Y700 遊戲專屬平板 (2560x1440)' },
+                { value: '1200x2000', text: '聯想小新 Pad/主銷級 (2000x1200)' },
+                { value: '1200x1920', text: '亞馬遜 Fire HD 10/出海基準 (1920x1200)' },
             ]
         },
     ];
@@ -205,7 +205,7 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
         if (res.name && res.name.trim()) {
             return `${res.name.trim()}（${res.width}×${res.height}）`;
         }
-        return `自定义分辨率（${res.width}×${res.height}）`;
+        return `自訂解析度（${res.width}×${res.height}）`;
     }
 
     const resolutionOptions = computed(() => {
@@ -216,7 +216,7 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
 
         if (customResolutions.value.length > 0) {
             groups.push({
-                label: '自定义',
+                label: '自訂',
                 options: customResolutions.value.map((r: CustomResolution) => ({
                     value: `${r.width}x${r.height}`,
                     text: getResolutionDisplayName(r)
@@ -410,7 +410,7 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
         const deleted = customResolutions.value[idx];
         customResolutions.value.splice(idx, 1);
 
-        // 如果当前选中的是被删除的自定义分辨率，回退到 FIT
+        // 如果目前選取的是被刪除的自訂解析度，回退到 FIT
         const deletedValue = `${deleted.width}x${deleted.height}`;
         if (selectedResolution.value === deletedValue) {
             selectedResolution.value = 'FIT';
@@ -419,19 +419,19 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
         persistResolutions();
     }
 
-    // 初始化加载
+    // 初始化載入
     loadCustomResolutions();
 
-    // 监听：如果选中的自定义分辨率已不在列表中，回退到 FIT
+    // 監聽：如果選取的自訂解析度已不在列表中，回退到 FIT
     watch([customResolutions, selectedResolution], () => {
         if (selectedResolution.value === 'FIT') return;
-        // 检查是否匹配内置分辨率
+        // 檢查是否符合內建解析度
         for (const group of BUILTIN_RESOLUTION_GROUPS) {
             if (group.options.some(o => o.value === selectedResolution.value)) return;
         }
-        // 检查是否匹配自定义分辨率
+        // 檢查是否符合自訂解析度
         if (customResolutions.value.some((r: CustomResolution) => `${r.width}x${r.height}` === selectedResolution.value)) return;
-        // 不匹配任何已知分辨率，且不是 FIT，回退
+        // 不符合任何已知解析度，且不是 FIT，回退
         selectedResolution.value = 'FIT';
     });
 
@@ -458,7 +458,7 @@ export function useLayout(globalState: any, wrapMount: any, wrapperSize: any, in
         gameContainerStyle,
         rotateScreen,
         setupResizeObserver,
-        // 自定义分辨率
+        // 自訂解析度
         customResolutions,
         editingResId,
         newResName,

@@ -1,14 +1,14 @@
 const { ipcRenderer } = require('electron');
 
-// ===== 全局拦截 Web Audio 节点，以旁路捕获游戏所有的声音轨道 =====
+// ===== 全域攔截 Web Audio 節點，以旁路擷取遊戲所有的聲音軌道 =====
 let globalAudioDestination: any = null;
 if (typeof AudioNode !== 'undefined' && AudioNode.prototype) {
     const originalConnect = AudioNode.prototype.connect;
     (AudioNode.prototype as any).connect = function(destination: any, output?: number, input?: number) {
-        // 执行原始连接以防破坏物理输出
+        // 執行原始連線以防破壞實體輸出
         const result = originalConnect.apply(this, arguments as any);
         
-        // 当节点连接到扬声器 (context.destination) 时，双路连接至我们的录音节点
+        // 當節點連線到揚聲器 (context.destination) 時，雙路連線至我們的錄音節點
         if (destination && this.context && destination === this.context.destination) {
             try {
                 if (!globalAudioDestination) {
@@ -16,7 +16,7 @@ if (typeof AudioNode !== 'undefined' && AudioNode.prototype) {
                 }
                 originalConnect.call(this, globalAudioDestination);
             } catch (e) {
-                // 忽略异常，防重复连接等问题
+                // 忽略異常，防重複連線等問題
             }
         }
         return result;
@@ -24,15 +24,15 @@ if (typeof AudioNode !== 'undefined' && AudioNode.prototype) {
 }
 
 /**
- * 注入到 Webview 的预加载脚本 (Preload.js)
- * 在沙盒环境与主/面板进程间充当网桥
+ * 注入到 Webview 的預載入腳本 (Preload.js)
+ * 在沙盒環境與主/面板行程間充當網橋
  *
- * 【Phase 4 重构】移除了错误的 isTopFrame 分流逻辑。
- * Cocos Creator 2.4.x 的预览页面没有子 iframe，cc 引擎直接运行在顶层 window 中。
- * Therefore preload 必须在顶层直接挂载通信桥 + 注入探针。
+ * 【Phase 4 重構】移除了錯誤的 isTopFrame 分流邏輯。
+ * Cocos Creator 2.4.x 的預覽頁面沒有子 iframe，cc 引擎直接執行在頂層 window 中。
+ * 因此 preload 必須在頂層直接掛載通訊橋 + 注入探針。
  */
 window.addEventListener('DOMContentLoaded', () => {
-    // ===== 1. 隐藏 Cocos 预览页多余的工具栏 =====
+    // ===== 1. 隱藏 Cocos 預覽頁多餘的工具列 =====
     const style = document.createElement('style');
     style.type = 'text/css';
     style.innerHTML = `
@@ -63,20 +63,20 @@ window.addEventListener('DOMContentLoaded', () => {
         document.head.appendChild(style);
     }
 
-    // ===== 2. 兼容性后备：监听可能存在的子 iframe 的 postMessage =====
-    // 如果未来有旧版 Cocos 预览页使用 <iframe id="GameDiv"> 包裹器，
-    // 子框架中的探针可以通过 postMessage 跳板到此处转发。
+    // ===== 2. 相容性後備：監聽可能存在的子 iframe 的 postMessage =====
+    // 如果未來有舊版 Cocos 預覽頁使用 <iframe id="GameDiv"> 包裹器，
+    // 子框架中的探針可以透過 postMessage 跳板到此處轉發。
     window.addEventListener('message', (e) => {
         if (e.data && e.data.__mcp_ipc_proxy) {
             ipcRenderer.sendToHost(e.data.channel, ...e.data.args);
         }
     });
 
-    // ===== 5. 接收面板的跨层宏通信 =====
+    // ===== 5. 接收面板的跨層巨集通訊 =====
     ipcRenderer.on('macro-command', (_event: any, cmd: string) => {
         // @ts-ignore
         if (typeof window.cc === 'undefined' || !window.cc.game) {
-            console.warn('[Webview Preload] 引擎 cc 尚未就绪，忽略指令', cmd);
+            console.warn('[Webview Preload] 引擎 cc 尚未就緒，忽略指令', cmd);
             return;
         }
 
@@ -97,13 +97,13 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // ===== 6. 通用探针注入器 (支持顶级 Window 与任意子 iframe 框架) =====
+    // ===== 6. 通用探針注入器 (支援頂級 Window 與任意子 iframe 框架) =====
     const injectProbeIntoTarget = (targetWin: any, targetDoc: Document) => {
         try {
             if (targetWin.__mcpProbeInjected) return;
             targetWin.__mcpProbeInjected = true;
 
-            // 挂载 __mcpInspector 桥接 API
+            // 掛載 __mcpInspector 橋接 API
             if (!targetWin.__mcpInspector) {
                 targetWin.__mcpInspector = {
                     updateTree: (treeData: string) => {
@@ -144,14 +144,14 @@ window.addEventListener('DOMContentLoaded', () => {
             script.textContent = crawlerContent;
             (targetDoc.head || targetDoc.documentElement).appendChild(script);
         } catch (err) {
-            console.error('[Webview Preload] 目标框架注入探针异常:', err);
+            console.error('[Webview Preload] 目標框架注入探針異常:', err);
         }
     };
 
-    // 立即向主窗口注入
+    // 立即向主視窗注入
     injectProbeIntoTarget(window, document);
 
-    // 持续扫描可能挂载了 cc 引擎的 iframe (兼容 2.4.x 的 web-mobile/web-desktop 模板)
+    // 持續掃描可能掛載了 cc 引擎的 iframe (相容 2.4.x 的 web-mobile/web-desktop 範本)
     const scanTimer = setInterval(() => {
         try {
             const gameDiv = document.getElementById('GameDiv') as HTMLIFrameElement | null;
@@ -173,16 +173,16 @@ window.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => clearInterval(scanTimer), 10000);
 
-    // ===== 9. 录屏功能底层捕获与生命周期调度 =====
+    // ===== 9. 錄影功能底層擷取與生命週期排程 =====
     let mediaRecorder: any = null;
     let recordedChunks: any[] = [];
     let recordAnimFrameId: number | null = null;
 
     function startRecording(fps: number, scale: number) {
-        const MAX_SIZE = 4096; // 4096px 物理边界截断保护
+        const MAX_SIZE = 4096; // 4096px 實體邊界截斷保護
         const canvas = document.getElementById('GameCanvas') as HTMLCanvasElement;
         if (!canvas) {
-            ipcRenderer.sendToHost('record-error', '未找到游戏画板 GameCanvas');
+            ipcRenderer.sendToHost('record-error', '未找到遊戲畫板 GameCanvas');
             return;
         }
 
@@ -197,7 +197,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 const minRatio = Math.min(MAX_SIZE / w, MAX_SIZE / h);
                 w = Math.round(w * minRatio);
                 h = Math.round(h * minRatio);
-                console.warn(`[Record] 录制缩放超限，已限缩至最高分辨率边界: ${w}x${h}`);
+                console.warn(`[Record] 錄製縮放超限，已限縮至最高解析度邊界: ${w}x${h}`);
             }
             offscreen.width = w;
             offscreen.height = h;
@@ -225,7 +225,7 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // 尝试混入游戏声音轨道
+        // 嘗試混入遊戲聲音軌道
         if (globalAudioDestination && globalAudioDestination.stream) {
             const audioTracks = globalAudioDestination.stream.getAudioTracks();
             if (audioTracks.length > 0) {
@@ -238,7 +238,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     combinedStream.addTrack(audioTracks[0]);
                     recordStream = combinedStream;
                 } catch (mixErr) {
-                    // 默默忽略，不干扰控制台
+                    // 默默忽略，不干擾主控台
                 }
             }
         }
@@ -277,7 +277,7 @@ window.addEventListener('DOMContentLoaded', () => {
         } catch (e: any) {
             isDrawing = false;
             if (recordAnimFrameId) cancelAnimationFrame(recordAnimFrameId);
-            ipcRenderer.sendToHost('record-error', '录制初始化失败: ' + e.message);
+            ipcRenderer.sendToHost('record-error', '錄製初始化失敗: ' + e.message);
         }
     }
 

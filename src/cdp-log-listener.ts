@@ -1,21 +1,21 @@
 /**
- * 运行时日志监听器 (Runtime Log Listener)
+ * 執行時日誌監聽器 (Runtime Log Listener)
  *
- * 采用 Hybrid 三层策略：
- *   1. 主进程尝试注册 console-message 事件（对 BrowserView 类型有效）
- *   2. 对 <webview> 类型：优先 CDP debugger 附加监听 Runtime.consoleAPICalled
- *      （零注入，完美保留 DevTools 源归属）
- *   3. CDP 不可用时降级：通过 executeJavaScript 注入 Proxy 包装脚本
+ * 採用 Hybrid 三層策略：
+ *   1. 主行程嘗試註冊 console-message 事件（對 BrowserView 類型有效）
+ *   2. 對 <webview> 類型：優先 CDP debugger 附加監聽 Runtime.consoleAPICalled
+ *      （零注入，完美保留 DevTools 來源歸屬）
+ *   3. CDP 不可用時降級：透過 executeJavaScript 注入 Proxy 包裝腳本
  *
- * 为什么需要 CDP 优先？
- *   Electron <webview> 的 console 输出不触发主进程 console-message 事件。
- *   之前唯一的方案是注入 Proxy 包装脚本，但这会导致 DevTools 中所有日志
- *   的源归属显示为注入脚本（mcp-log-capture.js），无法定位真实调用位置。
- *   CDP Runtime.consoleAPICalled 事件自带正确的 stackTrace，无需任何注入。
+ * 為什麼需要 CDP 優先？
+ *   Electron <webview> 的 console 輸出不觸發主行程 console-message 事件。
+ *   之前唯一的方案是注入 Proxy 包裝腳本，但這會導致 DevTools 中所有日誌
+ *   的來源歸屬顯示為注入腳本（mcp-log-capture.js），無法定位真實呼叫位置。
+ *   CDP Runtime.consoleAPICalled 事件自帶正確的 stackTrace，無需任何注入。
  */
 declare const Editor: any;
 
-/** 单条日志条目 */
+/** 單條日誌條目 */
 export interface CdpLogEntry {
     type: string;          // "log" | "warn" | "error"
     timestamp: number;
@@ -32,19 +32,19 @@ const MAX_MSG_LEN = 300;
 let buffer: CdpLogEntry[] = [];
 let targetWC: any = null;
 let listening = false;
-let _useInjection = false; // ★ 是否使用了注入模式（webview 场景）
-let _useCdp = false;      // ★ 是否使用 CDP debugger 模式（webview 场景优先）
+let _useInjection = false; // ★ 是否使用了注入模式（webview 場景）
+let _useCdp = false;      // ★ 是否使用 CDP debugger 模式（webview 場景優先）
 let _eventCount = 0;
 const CDP_PROTOCOL_VERSION = '1.3';
 
-/** 将日志条目推入 RingBuffer（自动截断到 MAX_BUFFER 上限） */
+/** 將日誌條目推入 RingBuffer（自動截斷到 MAX_BUFFER 上限） */
 function push(e: CdpLogEntry): void {
     _eventCount++;
     buffer.push(e);
     if (buffer.length > MAX_BUFFER) buffer.shift();
 }
 
-/** 将 CDP Runtime.consoleAPICalled 事件的 args (RemoteObject[]) 解析为可读字符串 */
+/** 將 CDP Runtime.consoleAPICalled 事件的 args (RemoteObject[]) 解析為可讀字串 */
 function parseCdpArgs(args: any[]): string {
     return args.map((a: any) => {
         if (a.type === 'string' && a.value !== undefined) return a.value;
@@ -58,7 +58,7 @@ function parseCdpArgs(args: any[]): string {
     }).join(' ');
 }
 
-/** 处理 CDP Runtime.consoleAPICalled 事件，转为 CdpLogEntry 并推入 buffer */
+/** 處理 CDP Runtime.consoleAPICalled 事件，轉為 CdpLogEntry 並推入 buffer */
 function handleCdpConsoleEvent(params: any): void {
     const rawType = params.type || 'log';
     const type = rawType === 'warning' ? 'warn' : rawType;
@@ -77,11 +77,11 @@ function handleCdpConsoleEvent(params: any): void {
 }
 
 /**
- * 要注入到 webview 页面内的 JS 代码（IIFE）
+ * 要注入到 webview 頁面內的 JS 程式碼（IIFE）
  *
- * 原理：包装 console.log/warn/error，每次调用时将副本写入 window.__mcpLogBuffer。
- * 原始行为完全不变（originalFn.apply(console, args)），零视觉影响。
- * 来源追踪通过 Error.stack 解析获取（仅用于内部存储，不注入输出文本）。
+ * 原理：包裝 console.log/warn/error，每次呼叫時將副本寫入 window.__mcpLogBuffer。
+ * 原始行為完全不變（originalFn.apply(console, args)），零視覺影響。
+ * 來源追蹤透過 Error.stack 解析取得（僅用於內部儲存，不注入輸出文字）。
  */
 const INJECTION_SCRIPT = `
 //# sourceURL=mcp-log-capture.js
@@ -94,7 +94,7 @@ const INJECTION_SCRIPT = `
     function parseCaller() {
         try { throw new Error('_'); } catch(e) {
             var lines = e.stack.split('\\n');
-            // 调用栈: [0]=Error, [1]=parseCaller, [2]=capture, [3~N]=console包装层/真实调用者
+            // 呼叫堆疊: [0]=Error, [1]=parseCaller, [2]=capture, [3~N]=console包裝層/真實呼叫者
             for (var i = 3; i < Math.min(lines.length, 16); i++) {
                 var m = lines[i].match(/\\((.+?):(\\d+):(\\d+)\\)/);
                 if (!m) m = lines[i].match(/at\\s+(.+?):(\\d+):(\\d+)/);
@@ -111,7 +111,7 @@ const INJECTION_SCRIPT = `
                 if (typeof a === 'object') try { return JSON.stringify(a); } catch(e) {}
                 return String(a);
             }).join(' ');
-            if (msg.length > 2000) msg = msg.slice(0, 2000) + '...(截断长日志)';
+            if (msg.length > 2000) msg = msg.slice(0, 2000) + '...(截斷長日誌)';
             var entry = {
                 t: type === 'warning' ? 'warn' : type,
                 ts: Date.now(),
@@ -147,7 +147,7 @@ const INJECTION_SCRIPT = `
         }
     });
 
-    // 侵入式劫持 cc API，支持稍后加载的 cc
+    // 侵入式劫持 cc API，支援稍後載入的 cc
     var hijackCc = function() {
         if (window.cc && !window.__mcpCcHijacked) {
             window.__mcpCcHijacked = true;
@@ -156,27 +156,27 @@ const INJECTION_SCRIPT = `
                     window.cc[k] = createProxy(window.cc[k], k);
                 }
             });
-            console.log('[MCP] cc 对象引擎日志通道劫持已完成');
+            console.log('[MCP] cc 物件引擎日誌通道劫持已完成');
         }
     };
     
-    // 立即尝试，未就绪时轮询
+    // 立即嘗試，未就緒時輪詢
     hijackCc();
     if (!window.__mcpCcHijacked) {
         var timer = setInterval(function() {
             hijackCc();
             if (window.__mcpCcHijacked) clearInterval(timer);
         }, 500);
-        // 10秒后停止轮询，防止非 cocos 环境死循环
+        // 10秒後停止輪詢，防止非 cocos 環境無窮迴圈
         setTimeout(function() { clearInterval(timer); }, 10000);
     }
     
-    console.log('[MCP] 日志捕获已启用');
+    console.log('[MCP] 日誌擷取已啟用');
 })();
 `;
 
 /**
- * 初始化日志监听器（幂等 — 重复调用安全）
+ * 初始化日誌監聽器（冪等 — 重複呼叫安全）
  */
 export async function initCdpLogListener(silent = false): Promise<boolean> {
     if (listening && targetWC && !targetWC.isDestroyed()) return true;
@@ -196,9 +196,9 @@ export async function initCdpLogListener(silent = false): Promise<boolean> {
             type: w.getType?.(),
             destroyed: w.isDestroyed?.(),
         }));
-        if (!silent) Editor.log(`[CDP Log] 扫描到 ${all.length} 个 WebContents: ${JSON.stringify(urls)}`);
+        if (!silent) Editor.log(`[CDP Log] 掃描到 ${all.length} 個 WebContents: ${JSON.stringify(urls)}`);
 
-        // 查找预览游戏页面
+        // 尋找預覽遊戲頁面
         const game = all.find((w: any) => {
             const u = w.getURL();
             if (!u || w.isDestroyed?.()) return false;
@@ -207,53 +207,53 @@ export async function initCdpLogListener(silent = false): Promise<boolean> {
         });
 
         if (!game) {
-            if (!silent) Editor.log('[CDP Log] 未找到匹配的预览页面 WebContents');
+            if (!silent) Editor.log('[CDP Log] 未找到符合的預覽頁面 WebContents');
             return false;
         }
 
-        if (!silent) Editor.log(`[CDP Log] ✓ 找到目标: id=${game.id} type=${game.getType?.()} url=${game.getURL().slice(0, 120)}`);
+        if (!silent) Editor.log(`[CDP Log] ✓ 找到目標: id=${game.id} type=${game.getType?.()} url=${game.getURL().slice(0, 120)}`);
         targetWC = game;
 
         const wcType = game.getType?.() || 'unknown';
 
         if (wcType === 'webview') {
-            // ★ Webview 模式: CDP debugger 优先 + 注入降级
+            // ★ Webview 模式: CDP debugger 優先 + 注入降級
             try {
-                // 尝试通过 CDP debugger 附加（零侵入，无源归属问题）
-                if (!silent) Editor.log('[CDP Log] 尝试 CDP debugger 附加到 webview...');
+                // 嘗試透過 CDP debugger 附加（零侵入，無來源歸屬問題）
+                if (!silent) Editor.log('[CDP Log] 嘗試 CDP debugger 附加到 webview...');
 
                 (game as any).debugger.attach(CDP_PROTOCOL_VERSION);
                 await (game as any).debugger.sendCommand('Runtime.enable');
 
-                // 注册 CDP 事件监听
+                // 註冊 CDP 事件監聽
                 (game as any).debugger.on('message', (_ev: any, method: string, params: any) => {
                     if (method === 'Runtime.consoleAPICalled') {
                         handleCdpConsoleEvent(params);
                     }
                 });
 
-                // 监听 debugger 被外部 detach（如用户打开 DevTools）
+                // 監聽 debugger 被外部 detach（如使用者開啟 DevTools）
                 (game as any).debugger.on('detach', (_ev: any, reason: string) => {
-                    if (!silent) Editor.log(`[CDP Log] Debugger 被外部 detach (${reason})，降级到注入方案`);
+                    if (!silent) Editor.log(`[CDP Log] Debugger 被外部 detach (${reason})，降級到注入方案`);
                     _useCdp = false;
                     _useInjection = true;
-                    // 尝试注入作为补救
+                    // 嘗試注入作為補救
                     game.executeJavaScript(INJECTION_SCRIPT).catch(() => {});
                 });
 
                 _useCdp = true;
                 _useInjection = false;
-                if (!silent) Editor.log('[CDP Log] ✓ CDP debugger 附加成功，使用 Runtime.consoleAPICalled 监听日志');
+                if (!silent) Editor.log('[CDP Log] ✓ CDP debugger 附加成功，使用 Runtime.consoleAPICalled 監聽日誌');
             } catch (e: any) {
-                // CDP 附加失败（如 DevTools 已占用），降级到注入方案
-                if (!silent) Editor.log(`[CDP Log] Debugger 附加失败 (${e.message})，降级到注入方案`);
+                // CDP 附加失敗（如 DevTools 已佔用），降級到注入方案
+                if (!silent) Editor.log(`[CDP Log] Debugger 附加失敗 (${e.message})，降級到注入方案`);
 
                 try {
                     await game.executeJavaScript(INJECTION_SCRIPT);
                     _useCdp = false;
                     _useInjection = true;
 
-                    // 验证注入是否生效
+                    // 驗證注入是否生效
                     await new Promise<void>((resolve) => setTimeout(resolve, 200));
                     const testResult: any = await game.executeJavaScript(`
                         JSON.stringify({
@@ -261,9 +261,9 @@ export async function initCdpLogListener(silent = false): Promise<boolean> {
                             bufferSize: window.__mcpLogBuffer ? window.__mcpLogBuffer.length : -1
                         })
                     `);
-                    if (!silent) Editor.log(`[CDP Log] 注入降级验证结果: ${testResult}`);
+                    if (!silent) Editor.log(`[CDP Log] 注入降級驗證結果: ${testResult}`);
                 } catch (injErr: any) {
-                    if (!silent) Editor.error('[CDP Log] 注入降级也失败了:', injErr.message);
+                    if (!silent) Editor.error('[CDP Log] 注入降級也失敗了:', injErr.message);
                 }
             }
         } else {
@@ -283,7 +283,7 @@ export async function initCdpLogListener(silent = false): Promise<boolean> {
         }
 
         game.once('destroyed', () => {
-            if (!silent) Editor.log('[CDP Log] 目标 WebContents 已销毁');
+            if (!silent) Editor.log('[CDP Log] 目標 WebContents 已銷毀');
             listening = false;
             targetWC = null;
             _useInjection = false;
@@ -298,19 +298,19 @@ export async function initCdpLogListener(silent = false): Promise<boolean> {
         targetWC = null;
         _useInjection = false;
         _useCdp = false;
-        if (!silent) Editor.error('[CDP Log] initCdpLogListener 失败:', e.message || e);
+        if (!silent) Editor.error('[CDP Log] initCdpLogListener 失敗:', e.message || e);
         return false;
     }
 }
 
 /**
- * 获取缓存日志（支持 tail 截断和 level 过滤）
+ * 取得快取日誌（支援 tail 截斷和 level 過濾）
  * 
- * @param tail - 最多返回的条目数（默认 50，上限 100）
- * @param level - 过滤级别: "all" | "warn" | "error"
+ * @param tail - 最多回傳的條目數（預設 50，上限 100）
+ * @param level - 過濾級別: "all" | "warn" | "error"
  */
 export async function getCdpLogs(tail = 50, level = 'all'): Promise<CdpLogEntry[]> {
-    // 如果是注入模式，先从 webview 轮询最新数据
+    // 如果是注入模式，先從 webview 輪詢最新資料
     if (_useInjection && !_useCdp && targetWC && !targetWC.isDestroyed?.()) {
         try {
             const raw: any = await targetWC.executeJavaScript(`
@@ -335,7 +335,7 @@ export async function getCdpLogs(tail = 50, level = 'all'): Promise<CdpLogEntry[
                 }
             }
         } catch (_) {
-            // 轮询失败时返回已有缓存
+            // 輪詢失敗時回傳已有快取
         }
     }
 
@@ -350,7 +350,7 @@ export async function getCdpLogs(tail = 50, level = 'all'): Promise<CdpLogEntry[
     return r.slice(-Math.min(tail, 100));
 }
 
-/** 获取当前连接状态和缓冲区大小 */
+/** 取得目前連線狀態和緩衝區大小 */
 export function getCdpStatus(): { attached: boolean; size: number; method: string; eventCount: number; injection: boolean; cdp: boolean } {
     let method = 'native-event';
     if (_useCdp) method = 'cdp-debugger';
@@ -366,13 +366,13 @@ export function getCdpStatus(): { attached: boolean; size: number; method: strin
     };
 }
 
-/** 断开并清空 */
+/** 中斷連線並清空 */
 export function detachCdpListener(): void {
     if (_useCdp && targetWC && !targetWC.isDestroyed?.()) {
         try {
             (targetWC as any).debugger.detach();
         } catch (_) {
-            // debugger 可能已被外部 detach，忽略错误
+            // debugger 可能已被外部 detach，忽略錯誤
         }
     }
     targetWC = null;

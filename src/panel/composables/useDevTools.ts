@@ -3,11 +3,11 @@ const { getWebContentsIdCompat } = require('../store');
 let remote: any = null;
 try {
     const electron = require('electron');
-    // 如果环境自带或者被注入了 electron.remote 则使用，否则回退尝试获取独立垫片包
+    // 如果環境自帶或者被注入了 electron.remote 則使用，否則回退嘗試取得獨立墊片套件
     remote = electron.remote || require('@electron/remote');
 } catch (e) {
     if (typeof Editor !== 'undefined') {
-        Editor.warn('[Bridge] electron remote module 获取失败，DevTools 特性受限', e);
+        Editor.warn('[Bridge] electron remote module 取得失敗，DevTools 特性受限', e);
     } else {
         console.warn('Failed to load electron remote module', e);
     }
@@ -32,10 +32,10 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
         let targetWidth = rect.width;
         let targetHeight = rect.height;
 
-        // 【核心修正】由于当前项目借助 CSS `zoom` 实现面板缩放，
-        // 在 Chromium 59 中，如果元素有 zoom（或者处于有 zoom 的容器内），
-        // 它的 getBoundingClientRect() 所返回的是 **逆向缩放后的 CSS 虚幻绝对坐标**。
-        // 即：真正的物理尺寸 = rect.X * zoom。
+        // 【核心修正】由於目前專案借助 CSS `zoom` 實現面板縮放，
+        // 在 Chromium 59 中，如果元素有 zoom（或者處於有 zoom 的容器內），
+        // 它的 getBoundingClientRect() 所回傳的是 **逆向縮放後的 CSS 虛幻絕對座標**。
+        // 即：真正的實體尺寸 = rect.X * zoom。
         if (globalState.uiScale && globalState.uiScale !== 1) {
             targetX = rect.left * globalState.uiScale;
             targetY = rect.top * globalState.uiScale;
@@ -73,7 +73,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
                     }
                     if (attempts > 150) {
                         clearInterval(captureInterval);
-                        globalState.devToolsError = 'BrowserView: 游戏 WebContents 获取超时';
+                        globalState.devToolsError = 'BrowserView: 遊戲 WebContents 取得逾時';
                         return;
                     }
 
@@ -86,7 +86,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
                         clearInterval(captureInterval);
                         const gWC = remote.webContents.fromId(gid);
                         if (!gWC) {
-                            globalState.devToolsError = '游戏 WebContents fromId 失败';
+                            globalState.devToolsError = '遊戲 WebContents fromId 失敗';
                             return;
                         }
 
@@ -108,7 +108,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
                         globalState.devToolsError = null;
 
                     } catch (e: any) {
-                        if (typeof Editor !== 'undefined') Editor.error('[Bridge] 异常: ' + e.message);
+                        if (typeof Editor !== 'undefined') Editor.error('[Bridge] 異常: ' + e.message);
                     }
                 }, 20);
             }
@@ -160,7 +160,7 @@ export function useDevTools(globalState: any, gameView: any, devtoolsView: any, 
                 }
             }
         } catch (err: any) {
-            if (typeof Editor !== 'undefined') Editor.error('[Bridge] 独立窗口 DevTools 也无法打开:', err.message);
+            if (typeof Editor !== 'undefined') Editor.error('[Bridge] 獨立視窗 DevTools 也無法開啟:', err.message);
         }
     };
 

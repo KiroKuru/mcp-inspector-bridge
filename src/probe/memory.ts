@@ -1,6 +1,6 @@
 // @ts-nocheck
 export function initMemory() {
-    // 极值存储器，寿命贯穿探针全程
+    // 極值儲存器，壽命貫穿探針全程
     const memExtrema = {};
 
     window.__mcpGetMemoryRanking = function () {
@@ -14,7 +14,7 @@ export function initMemory() {
         const bundleDataMap = {};
         const ownerMap = {}; // texture uuid -> list of parent asset names
 
-        // Pass 1: 建立纹理归属反向映射表
+        // Pass 1: 建立紋理歸屬反向映射表
         if (assets.forEach) {
             assets.forEach((asset, auuid) => {
                 if (!asset) return;
@@ -51,13 +51,13 @@ export function initMemory() {
             }
         }
 
-        // 虚拟兜底区
+        // 虛擬兜底區
         bundleDataMap['[Internal/Global]'] = { name: '[Internal/Global]', currentMemory: 0, resources: [] };
 
-        // 辅助函数，粗略或精确的计算单个资源的内存字节数
+        // 輔助函式，粗略或精確地計算單個資源的記憶體位元組數
         function getAssetSize(asset) {
             if (!asset) return 0;
-            // 若有原生标记则非常准确
+            // 若有原生標記則非常準確
             if (asset._nativeSize !== undefined) return asset._nativeSize;
             if (asset._nativeAsset && asset._nativeAsset.byteLength) return asset._nativeAsset.byteLength;
 
@@ -72,24 +72,24 @@ export function initMemory() {
             if (typeStr.indexOf('Texture2D') !== -1 || (eng.Texture2D && asset instanceof eng.Texture2D)) {
                 const w = asset.width || 0;
                 const h = asset.height || 0;
-                let bpp = 4; // 默认 rgba8888 估算
+                let bpp = 4; // 預設 rgba8888 估算
                 return w * h * bpp;
             }
             if ((typeStr.indexOf('AudioClip') !== -1 || (eng.AudioClip && asset instanceof eng.AudioClip)) && asset._duration) {
-                // 预估 128kbps 的音频在解压时的体积 (简单粗暴的下限预估)
+                // 預估 128kbps 的音訊在解壓時的體積 (簡單粗暴的下限預估)
                 return Math.floor(asset._duration * 128 * 1024 / 8);
             }
             if (typeStr.indexOf('SpriteFrame') !== -1 || (eng.SpriteFrame && asset instanceof eng.SpriteFrame)) {
-                // 引用类资源，其巨大内存本身落在依存的 Texture(图集) 上，切勿重复累积大片 Bytes 导致虚高
-                return 128; // 元数据占位
+                // 引用類資源，其巨大記憶體本身落在依存的 Texture(圖集) 上，切勿重複累積大片 Bytes 導致虛高
+                return 128; // 中繼資料佔位
             }
             if (typeStr.indexOf('Skeleton') !== -1 || (eng.sp && eng.sp.SkeletonData && asset instanceof eng.sp.SkeletonData)) {
-                return 2048; // JSON 骨骼点及拓扑
+                return 2048; // JSON 骨骼點及拓撲
             }
-            return 512; // 其他微型资源：Prefab/Material/Effect 等
+            return 512; // 其他微型資源：Prefab/Material/Effect 等
         }
 
-        // 2. 遍历所有存活 asset
+        // 2. 遍歷所有存活 asset
         if (assets.forEach) {
             assets.forEach((asset, uuid) => {
                 if (!asset) return;
@@ -101,7 +101,7 @@ export function initMemory() {
                     if (cName) typeName = cName;
                 }
 
-                // 优先寻找它的 Bundle 归属与原生构建路径 (大幅降低大批 Unnamed 现象)
+                // 優先尋找它的 Bundle 歸屬與原生建置路徑 (大幅降低大批 Unnamed 現象)
                 let foundBundle = false;
                 let bNameTarget = '[Internal/Global]';
                 let bundleInfoPath = '';
@@ -122,12 +122,12 @@ export function initMemory() {
                     });
                 }
 
-                // 多级名称回落策略与污染判定
+                // 多級名稱回落策略與污染判定
                 function isUselessName(n, u) {
                     if (!n) return true;
                     if (n === 'Unnamed' || n === 'Unknown') return true;
                     const shortU = u.substring(0, 8);
-                    // 包含了原资产 UUID 截断序列的名称往往是引擎底层生成的临时无意义名
+                    // 包含了原資產 UUID 截斷序列的名稱往往是引擎底層生成的臨時無意義名
                     if (n.indexOf(shortU) !== -1) return true;
                     if (/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-/.test(n)) return true;
                     return false;
@@ -138,13 +138,13 @@ export function initMemory() {
                 if (isUselessName(name, uuid)) {
                     if (asset.nativeUrl) {
                         const urlParts = String(asset.nativeUrl).split(/[\/\\]/);
-                        name = urlParts[urlParts.length - 1]; // 通常是 xxxxxxxx.png，但可能被上方的 shortU 拦下来
+                        name = urlParts[urlParts.length - 1]; // 通常是 xxxxxxxx.png，但可能被上方的 shortU 攔下來
                     }
                 }
 
-                // 依然无意义？使用反向扫描探测到的拥有者名字 (针对依附对象提取)
+                // 依然無意義？使用反向掃描探測到的擁有者名字 (針對依附物件提取)
                 if (isUselessName(name, uuid) && ownerMap[uuid] && ownerMap[uuid].length > 0) {
-                    name = '[Tex] ' + ownerMap[uuid][0]; // 借用父层名字
+                    name = '[Tex] ' + ownerMap[uuid][0]; // 借用父層名字
                 }
 
                 if (isUselessName(name, uuid)) {
@@ -169,7 +169,7 @@ export function initMemory() {
             });
         }
 
-        // 3. 构建返回列表、排序，并更新极值记录
+        // 3. 建構回傳列表、排序，並更新極值記錄
         const resultList = [];
         const allRes = [];
         let totalMem = 0;
@@ -181,13 +181,13 @@ export function initMemory() {
             if (!memExtrema[bName]) {
                 memExtrema[bName] = { max: block.currentMemory, min: block.currentMemory };
             } else {
-                // Min 处理：因为初始化或全空期间可能是0，碰到真实有效波谷时才拉低
+                // Min 處理：因為初始化或全空期間可能是0，碰到真實有效波谷時才拉低
                 if (memExtrema[bName].min === 0 && block.currentMemory > 0) {
                     memExtrema[bName].min = block.currentMemory;
                 } else if (block.currentMemory < memExtrema[bName].min && block.currentMemory > 0) {
                     memExtrema[bName].min = block.currentMemory;
                 }
-                // Max 无脑上抬
+                // Max 無腦上抬
                 if (block.currentMemory > memExtrema[bName].max) {
                     memExtrema[bName].max = block.currentMemory;
                 }
@@ -197,10 +197,10 @@ export function initMemory() {
             block.minMemory = memExtrema[bName].min;
             block.resourceCount = block.resources.length;
 
-            // Bundle 内部局部倒序
+            // Bundle 內部區域倒序
             block.resources.sort((a, b) => b.memory - a.memory);
 
-            // 收集汇总
+            // 收集彙總
             for (let i = 0; i < block.resources.length; i++) {
                 allRes.push(block.resources[i]);
             }
@@ -208,7 +208,7 @@ export function initMemory() {
             resultList.push(block);
         }
 
-        // 全景榜单倒序
+        // 全景榜單倒序
         allRes.sort((a, b) => b.memory - a.memory);
 
         return {

@@ -23,7 +23,7 @@ interface ScriptEntry {
 function parseMeta(code: string): { meta: ScriptMeta | null; error?: string; bodyStart: number } {
     const headerMatch = code.match(/^\/\/\s*==McpScript==\s*\n([\s\S]*?)\/\/\s*==\/McpScript==\s*\n/);
     if (!headerMatch) {
-        return { meta: null, error: '缺少 // ==McpScript== 元数据块', bodyStart: 0 };
+        return { meta: null, error: '缺少 // ==McpScript== 中繼資料區塊', bodyStart: 0 };
     }
 
     const header = headerMatch[1];
@@ -50,7 +50,7 @@ function parseMeta(code: string): { meta: ScriptMeta | null; error?: string; bod
     }
 
     if (!meta.name) {
-        return { meta: null, error: '@name 为必填字段', bodyStart: 0 };
+        return { meta: null, error: '@name 為必填欄位', bodyStart: 0 };
     }
 
     const bodyStart = (headerMatch.index || 0) + headerMatch[0].length;
@@ -67,17 +67,17 @@ export function useScriptSystem(
     registerMcpTool: (tool: any) => void,
     unregisterMcpTool: (name: string) => void
 ) {
-    // 全局注入拦截 window.cc 属性访问，防御外层通过 window.cc 误用引擎 API
+    // 全域注入攔截 window.cc 屬性存取，防禦外層透過 window.cc 誤用引擎 API
     if (typeof window !== 'undefined' && !('cc' in window)) {
         try {
             Object.defineProperty(window, 'cc', {
                 get() {
-                    throw new Error(`[McpScript] 无法在面板侧（脚本外层作用域）直接使用 window.cc。如需调用 Cocos Creator 引擎 API，请在 mcp.runInGame(...) 闭包中调用。`);
+                    throw new Error(`[McpScript] 無法在面板側（腳本外層作用域）直接使用 window.cc。如需呼叫 Cocos Creator 引擎 API，請在 mcp.runInGame(...) 閉包中呼叫。`);
                 },
                 configurable: true
             });
         } catch (e) {
-            // 忽略由于环境限制可能产生的报错
+            // 忽略由於環境限制可能產生的報錯
         }
     }
 
@@ -183,7 +183,7 @@ export function useScriptSystem(
         if (hasGrant(entry, 'mcp_tool')) {
             api.registerTool = function(toolDef: any) {
                 if (entry.tools.includes(toolDef.name)) {
-                    api.warn(`MCP 工具 "${toolDef.name}" 已注册，将覆盖`);
+                    api.warn(`MCP 工具 "${toolDef.name}" 已註冊，將覆蓋`);
                     unregisterMcpTool(toolDef.name);
                 }
                 entry.tools.push(toolDef.name);
@@ -201,7 +201,7 @@ export function useScriptSystem(
 
         const { meta, error, bodyStart } = parseMeta(code);
         if (!meta) {
-            return { success: false, error: `元数据解析失败: ${error}` };
+            return { success: false, error: `中繼資料解析失敗: ${error}` };
         }
 
         const entry: ScriptEntry = {
@@ -218,25 +218,25 @@ export function useScriptSystem(
 
         const mcp = buildMcpApi(entry);
 
-        // 局部变量 cc 拦截代理
+        // 區域變數 cc 攔截代理
         const ccProxy = new Proxy({}, {
             get(target, prop) {
-                throw new Error(`[McpScript] 无法在面板侧（脚本外层作用域）直接使用 cc。如需调用 Cocos Creator 引擎 API，请在 mcp.runInGame(...) 闭包中调用。`);
+                throw new Error(`[McpScript] 無法在面板側（腳本外層作用域）直接使用 cc。如需呼叫 Cocos Creator 引擎 API，請在 mcp.runInGame(...) 閉包中呼叫。`);
             },
             set(target, prop, value) {
-                throw new Error(`[McpScript] 无法在面板侧（脚本外层作用域）直接使用 cc。如需调用 Cocos Creator 引擎 API，请在 mcp.runInGame(...) 闭包中调用。`);
+                throw new Error(`[McpScript] 無法在面板側（腳本外層作用域）直接使用 cc。如需呼叫 Cocos Creator 引擎 API，請在 mcp.runInGame(...) 閉包中呼叫。`);
             }
         });
 
-        // 拼接虚拟源映射文件名，方便控制台报错时精确定位错误位置
+        // 拼接虛擬源映射檔名，方便主控台報錯時精確定位錯誤位置
         const bodyCode = code.slice(bodyStart) + `\n//# sourceURL=mcp-script:///${fileName}`;
         try {
-            // 通过 'cc' 形参遮蔽了全局的 cc，传入 ccProxy 进行拦截
+            // 透過 'cc' 形參遮蔽了全域的 cc，傳入 ccProxy 進行攔截
             const fn = new Function('mcp', 'cc', bodyCode);
             fn(mcp, ccProxy);
         } catch (e: any) {
             entry.status = 'error';
-            // 保留完整的堆栈调用信息，利于用户调试
+            // 保留完整的堆疊呼叫資訊，利於使用者除錯
             entry.errorMsg = e.stack || e.message;
             syncToState();
             return { success: false, error: entry.errorMsg };

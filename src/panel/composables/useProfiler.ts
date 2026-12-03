@@ -16,7 +16,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
         tickTimer = setInterval(() => {
             const wvNow: any = gameView.value;
             if (!wvNow) return;
-            // 确保 webview 已挂载 DOM 且 dom-ready 已触发
+            // 確保 webview 已掛載 DOM 且 dom-ready 已觸發
             if (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected) return;
             try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
             try {
@@ -27,10 +27,10 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
                         try { Object.assign(globalState.profiler.tick, JSON.parse(res)); } catch (e) {}
                     }
                 }).catch(() => {});
-            } catch (e) { /* webview 未就绪，静默跳过 */ }
+            } catch (e) { /* webview 未就緒，靜默跳過 */ }
         }, 200);
 
-        // 内存轮询：1s 间隔，仅取 totalMemory 供叠加框展示
+        // 記憶體輪詢：1s 間隔，僅取 totalMemory 供疊加框展示
         if (!memoryTimer) {
             memoryTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
@@ -51,7 +51,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             }, 1000);
         }
 
-        // 节点计数轮询：2s 间隔，降低 O(n) 遍历开销
+        // 節點計數輪詢：2s 間隔，降低 O(n) 遍歷開銷
         if (!nodeCountTimer) {
             nodeCountTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
@@ -67,7 +67,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             }, 2000);
         }
 
-        // 帧时间历史轮询：500ms 间隔，更新帧时间波形图
+        // 幀時間歷史輪詢：500ms 間隔，更新幀時間波形圖
         if (!frameTimelineTimer) {
             frameTimelineTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
@@ -90,14 +90,14 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
             }, 500);
         }
 
-        // 内存时间轴轮询：2s 间隔，更新内存趋势图与泄漏检测
+        // 記憶體時間軸輪詢：2s 間隔，更新記憶體趨勢圖與洩漏偵測
         if (!memoryTimelineTimer) {
             memoryTimelineTimer = setInterval(() => {
                 const wvNow: any = gameView.value;
                 if (!wvNow || (typeof wvNow.isConnected === 'boolean' && !wvNow.isConnected)) return;
                 try { getWebContentsIdCompat(wvNow); } catch (e) { return; }
                 try {
-                    // 获取内存历史
+                    // 取得記憶體歷史
                     wvNow.executeJavaScript(
                         'window.__mcpGetMemoryTimeline ? JSON.stringify(window.__mcpGetMemoryTimeline()) : null'
                     ).then((res: string) => {
@@ -111,7 +111,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
                         }
                     }).catch(() => {});
 
-                    // 获取泄漏检测结果
+                    // 取得洩漏偵測結果
                     wvNow.executeJavaScript(
                         'window.__mcpDetectMemoryLeak ? JSON.stringify(window.__mcpDetectMemoryLeak()) : null'
                     ).then((res: string) => {
@@ -124,7 +124,7 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
                         }
                     }).catch(() => {});
 
-                    // 获取着色器/纹理详情
+                    // 取得著色器/紋理詳情
                     wvNow.executeJavaScript(
                         'window.__mcpGetShaderTextureDetails ? JSON.stringify(window.__mcpGetShaderTextureDetails()) : null'
                     ).then((res: string) => {
@@ -218,8 +218,8 @@ export function useProfiler(globalState: any, gameView: any, activeTab: any) {
                     }, 1000);
                 }
             } else {
-                // 离开 Tab 4：仅当叠加框也不需要时才停止 tick 轮询
-                // stopTickPolling 由 useGameView 通过 isShowFPS 控制，此处不强制停止
+                // 離開 Tab 4：僅當疊加框也不需要時才停止 tick 輪詢
+                // stopTickPolling 由 useGameView 透過 isShowFPS 控制，此處不強制停止
                 if (memoryRankTimer) {
                     clearInterval(memoryRankTimer);
                     memoryRankTimer = null;

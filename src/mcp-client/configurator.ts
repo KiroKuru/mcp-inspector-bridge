@@ -103,7 +103,7 @@ export function injectMcpConfig(clientId?: number) {
                     mcpData.mcpServers = {};
                 }
             } catch (e: any) {
-                log += `⚠️ [${target.name}] 文件损坏，放弃写入: ${e.message}\n`;
+                log += `⚠️ [${target.name}] 檔案損壞，放棄寫入: ${e.message}\n`;
                 continue;
             }
         }
@@ -115,15 +115,15 @@ export function injectMcpConfig(clientId?: number) {
 
         try {
             fs.writeFileSync(target.file, JSON.stringify(mcpData, null, 2), 'utf-8');
-            log += `✅ [${target.name}] 成功注入配置。\n`;
+            log += `✅ [${target.name}] 成功注入設定。\n`;
             successCount++;
         } catch (e: any) {
-            log += `❌ [${target.name}] 写入失败: ${e.message}\n`;
+            log += `❌ [${target.name}] 寫入失敗: ${e.message}\n`;
         }
     }
 
     if (successCount === 0 && log === '') {
-        return "未能发现所选的常见 AI 客户端 (Claude/Cursor) 全局配置文件，无法写入。";
+        return "未能發現所選的常見 AI 用戶端 (Claude/Cursor) 全域設定檔，無法寫入。";
     }
 
     return log;

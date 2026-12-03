@@ -24,30 +24,30 @@ export const NodeInspector = {
              @focusin="onFocusChange(true)" @focusout="onFocusChange(false)">
 
             <div v-if="!nodeDetail" class="empty-hint" style="text-align: center; margin-top: 50px; color: #888;">
-                未选中任何节点 (No node selected)
+                未選取任何節點 (No node selected)
             </div>
             
             <div v-else class="inspector-content">
                 
-                <!-- 场景节点专属显示区块 -->
+                <!-- 場景節點專屬顯示區塊 -->
                 <div v-if="nodeDetail.isScene" class="inspector-section scene-hint" style="background: #2b2b2b; padding: 30px 10px; border-radius: 4px; border: 1px solid #444; margin-bottom: 10px; text-align: center; color: #aaa;">
                     <div style="font-size: 32px; margin-bottom: 12px; filter: grayscale(0.5);">🌍</div>
-                    <div style="font-weight: bold; font-size: 14px; color: #ddd; margin-bottom: 6px;">[场景] {{ nodeDetail.name }}</div>
-                    <div style="font-size: 12px; opacity: 0.7;">场景根节点不可直接编辑变换属性</div>
+                    <div style="font-weight: bold; font-size: 14px; color: #ddd; margin-bottom: 6px;">[場景] {{ nodeDetail.name }}</div>
+                    <div style="font-size: 12px; opacity: 0.7;">場景根節點不可直接編輯變換屬性</div>
                 </div>
 
-                <!-- 常规节点属性区块 -->
+                <!-- 常規節點屬性區塊 -->
                 <template v-else>
                     <div class="inspector-card node-basics">
                         <div class="component-header">
-                            <input type="checkbox" class="enable-toggle" :checked="nodeDetail.active" @change="onUpdateProp(null, 'active', $event.target.checked)" title="激活/禁用节点" />
+                            <input type="checkbox" class="enable-toggle" :checked="nodeDetail.active" @change="onUpdateProp(null, 'active', $event.target.checked)" title="啟用/停用節點" />
                             <div style="flex: 1; min-width: 0; margin-left: 8px; margin-right: 8px; display: flex; align-items: center;">
                                 <input type="text" :value="nodeDetail.name" @change="onUpdateProp(null, 'name', $event.target.value)" style="width: 100%; box-sizing: border-box; padding: 2px 4px; background: var(--bg-input); color: var(--text-main); border: 1px solid transparent; border-radius: var(--radius); min-width: 0; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--accent-blue)'" onblur="this.style.borderColor='transparent'" />
-                                <span v-if="nodeDetail.prefabUuid" @click.stop="$emit('locate-asset', nodeDetail.prefabUuid)" style="cursor: pointer; font-size: 14px; margin-left: 8px; color: var(--accent-blue); filter: drop-shadow(0 0 4px var(--accent-blue));" title="在资源管理器中定位预制体">🎯</span>
+                                <span v-if="nodeDetail.prefabUuid" @click.stop="$emit('locate-asset', nodeDetail.prefabUuid)" style="cursor: pointer; font-size: 14px; margin-left: 8px; color: var(--accent-blue); filter: drop-shadow(0 0 4px var(--accent-blue));" title="在資源管理員中定位預製體">🎯</span>
                             </div>
                             <div class="header-right">
-                                <span class="print-btn" @click.stop="onExportPsd" title="导出该节点及子树为 PSD 布局文件" style="cursor: pointer; margin-right: 6px;">📂</span>
-                                <span class="print-btn" @click.stop="onPrintNode" title="在控制台直接打印该节点对象" style="cursor: pointer; margin-right: 6px;">🖨️</span>
+                                <span class="print-btn" @click.stop="onExportPsd" title="匯出該節點及子樹為 PSD 版面檔案" style="cursor: pointer; margin-right: 6px;">📂</span>
+                                <span class="print-btn" @click.stop="onPrintNode" title="在主控台直接列印該節點物件" style="cursor: pointer; margin-right: 6px;">🖨️</span>
                                 <span class="size-tag" style="background: rgba(0,0,0,0.3); border-color: transparent;">Node</span>
                             </div>
                         </div>
@@ -141,16 +141,15 @@ export const NodeInspector = {
                         </div>
                     </div>
 
-                <!-- 组件区块 -->
-                <!-- 组件区块 -->
+                <!-- 元件區塊 -->
                 <div v-for="(comp, index) in nodeDetail.components" :key="'comp_'+index" class="inspector-card" :class="{'disabled': !comp.enabled}">
                     <div class="component-header">
-                        <input type="checkbox" class="enable-toggle" :checked="comp.enabled" @change="onUpdateProp(comp.name, 'enabled', $event.target.checked, comp.realIndex)" title="启用/禁用当前组件">
+                        <input type="checkbox" class="enable-toggle" :checked="comp.enabled" @change="onUpdateProp(comp.name, 'enabled', $event.target.checked, comp.realIndex)" title="啟用/停用目前元件">
                         <span class="component-name" @click="toggleComp(index)" style="cursor: pointer; flex: 1;">{{ comp.name }}</span>
-                        <span v-if="comp.scriptUuid" @click.stop="$emit('locate-asset', comp.scriptUuid)" title="在资源管理器中定位组件脚本" style="cursor: pointer; margin-right: 6px; color: var(--accent-blue); filter: drop-shadow(0 0 4px var(--accent-blue));">🎯</span>
-                        <span class="print-btn" @click.stop="onPrintComponent(nodeDetail.id, comp.realIndex)" title="将当前组件数据打印/导出为JSON">🖨️</span>
+                        <span v-if="comp.scriptUuid" @click.stop="$emit('locate-asset', comp.scriptUuid)" title="在資源管理員中定位元件腳本" style="cursor: pointer; margin-right: 6px; color: var(--accent-blue); filter: drop-shadow(0 0 4px var(--accent-blue));">🎯</span>
+                        <span class="print-btn" @click.stop="onPrintComponent(nodeDetail.id, comp.realIndex)" title="將目前元件資料列印/匯出為JSON">🖨️</span>
                         <div class="header-right" @click="toggleComp(index)" style="cursor: pointer;">
-                            <span class="size-tag">属性: {{ comp.properties ? comp.properties.length : 0 }}</span>
+                            <span class="size-tag">屬性: {{ comp.properties ? comp.properties.length : 0 }}</span>
                             <span style="font-size: 10px; color: #888;">{{ expandedComps[index] ? '▼' : '◀' }}</span>
                         </div>
                     </div>
@@ -161,7 +160,7 @@ export const NodeInspector = {
                         </div>
                         <div v-else>
                             <div v-if="comp.properties.length === 0" style="color: #666; font-size: 12px; font-style: italic; padding: 0 12px;">
-                                无公开基础属性
+                                無公開基礎屬性
                             </div>
                             <template v-else v-for="prop in comp.properties" :key="prop.key">
                                 <div class="prop-row" v-if="prop.type !== 'array'">
@@ -223,7 +222,7 @@ export const NodeInspector = {
                                         
                                         <!-- Unsupported -->
                                         <div v-else style="color: #888; font-style: italic; background: #2a2a2a; padding: 2px 4px; font-size: 11px;">
-                                            [不支持的类型]
+                                            [不支援的類型]
                                         </div>
                                     </div>
                                 </div>
@@ -232,7 +231,7 @@ export const NodeInspector = {
                                 <div v-else-if="prop.type === 'array'" class="prop-row array-row">
                                     <div class="array-header" style="display:flex; width: 100%; justify-content: space-between; align-items: center;">
                                         <span class="prop-label array-label" :title="prop.key">{{ prop.name || prop.key }}</span>
-                                        <div class="array-size" style="font-size: 11px; color:var(--text-muted);">数量: {{ prop.value ? prop.value.length : 0 }}</div>
+                                        <div class="array-size" style="font-size: 11px; color:var(--text-muted);">數量: {{ prop.value ? prop.value.length : 0 }}</div>
                                     </div>
                                     <div class="array-items" v-if="prop.value && prop.value.length > 0" style="width: 100%; padding-left: 15px; margin-top: 6px; display:flex; flex-direction:column; gap:4px; box-sizing: border-box; min-width: 0;">
                                         <div v-for="(item, idx) in prop.value" :key="idx" class="array-item-row" style="display: flex; align-items: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 4px; min-width: 0;">
@@ -311,7 +310,7 @@ export const NodeInspector = {
   setup(props: any, { emit }: any) {
     const expandedComps = ref({} as Record<number, boolean>);
 
-    // 默认展开所有组件
+    // 預設展開所有元件
     watch(
       () => props.nodeDetail,
       (newVal: any) => {
@@ -341,7 +340,7 @@ export const NodeInspector = {
 
       let finalValue = value;
 
-      // 乐观更新 (Optimistic UI Update)
+      // 樂觀更新 (Optimistic UI Update)
       if (compName) {
         const comp = props.nodeDetail.components.find(
           (c: any) => c.name === compName,
@@ -417,7 +416,7 @@ export const NodeInspector = {
     const formatNumber = (val: number | string | undefined) => {
       if (val === undefined || val === null) return 0;
       const res = parseFloat(val as string);
-      return isNaN(res) ? 0 : Number(res.toFixed(3)); // 保留 3 位小数避免失真过长
+      return isNaN(res) ? 0 : Number(res.toFixed(3)); // 保留 3 位小數避免失真過長
     };
 
     const onLocateNodeRef = (uuid: string) => {

@@ -250,8 +250,8 @@ export function initCrawler() {
                                         return { type: "asset_ref", value: { uuid: item._uuid || item.uuid || item.id || "unknown", name: item.name || "Unnamed Asset", className: clsName } };
                                     }
 
-                                    if (item.__classname__ || item.name) return `[${item.__classname__ || "对象"}] ${item.name || ""}`;
-                                    return "[复杂对象]";
+                                    if (item.__classname__ || item.name) return `[${item.__classname__ || "物件"}] ${item.name || ""}`;
+                                    return "[複雜物件]";
                                 });
                             }
                             else if (typeof val === "object") {
@@ -487,17 +487,17 @@ export function initCrawler() {
                 try {
                     if (value === null || value === undefined) return value;
 
-                    // 避免序列化 DOM 元素或 window/document 等全局对象
+                    // 避免序列化 DOM 元素或 window/document 等全域物件
                     if (value === window || value === document || (typeof value === 'object' && value.nodeType !== undefined)) {
                         return "[DOM Element]";
                     }
 
-                    // 处理 cc.Node
+                    // 處理 cc.Node
                     if (eng.Node && (value instanceof eng.Node || (value.constructor && value.constructor.name === 'Node'))) {
                         return `[ cc.Node: ${getNodePath(value)} ]`;
                     }
 
-                    // 处理 cc.Component
+                    // 處理 cc.Component
                     if (eng.Component && (value instanceof eng.Component || (value.constructor && value.constructor.prototype instanceof eng.Component))) {
                         let compName = value.name || value.__classname__ || (value.constructor ? value.constructor.name : "Component");
                         const match = compName.match(/<([^>]+)>/);
@@ -505,7 +505,7 @@ export function initCrawler() {
                         return `[ Component: ${compName} on Node: ${getNodePath(value.node)} ]`;
                     }
 
-                    // 处理 cc.Asset
+                    // 處理 cc.Asset
                     if (eng.Asset && (value instanceof eng.Asset || (value.constructor && value.constructor.prototype instanceof eng.Asset))) {
                         let clsName = "cc.Asset";
                         if (value.__classname__) clsName = value.__classname__;
@@ -530,16 +530,16 @@ export function initCrawler() {
                 const jsonStr = JSON.stringify(comp, replacer, 4);
                 const compName = getComponentClassName(comp);
 
-                console.log(`%c[MCP] 组件 (${compName}) 数据导出成功 👇`, 'color: #00ff00; font-weight: bold;');
+                console.log(`%c[MCP] 元件 (${compName}) 資料匯出成功 👇`, 'color: #00ff00; font-weight: bold;');
                 console.log(jsonStr);
                 console.log(`%c---------------------------------------`, 'color: #00ff00; font-weight: bold;');
 
-                // 尝试写入剪贴板
+                // 嘗試寫入剪貼簿
                 if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(jsonStr).catch(function (err) { });
                 }
             } catch (err) {
-                console.error("[MCP Crawler] 序列化组件数据失败: ", err);
+                console.error("[MCP Crawler] 序列化元件資料失敗: ", err);
             }
         },
 
@@ -551,10 +551,10 @@ export function initCrawler() {
             }
 
             try {
-                console.log('%c[MCP] 节点 (' + node.name + ') 数据已打印 👇', 'color: #00ff00; font-weight: bold;');
+                console.log('%c[MCP] 節點 (' + node.name + ') 資料已列印 👇', 'color: #00ff00; font-weight: bold;');
                 console.dir(node);
             } catch (err) {
-                console.error("[MCP Crawler] 打印节点数据时发生异常: ", err);
+                console.error("[MCP Crawler] 列印節點資料時發生異常: ", err);
             }
         },
 
@@ -740,14 +740,14 @@ export function initCrawler() {
             const rootAnchorX = rootNode.anchorX;
             const rootAnchorY = rootNode.anchorY;
 
-            // 获取 Texture2D 的 HTML 元素或从 WebGL 读取像素生成 Canvas
+            // 取得 Texture2D 的 HTML 元素或從 WebGL 讀取像素生成 Canvas
             function getTextureCanvasOrImage(texture) {
                 if (!texture) return null;
                 const img = (texture.getHtmlElementObj && texture.getHtmlElementObj()) || 
                             (texture.getHtmlElement && texture.getHtmlElement()) ||
                             texture.image;
                 if (img) {
-                    // 验证 Image/Canvas 元素是否包含有效数据，且未被回收 (naturalWidth !== 0)
+                    // 驗證 Image/Canvas 元素是否包含有效資料，且未被回收 (naturalWidth !== 0)
                     const isValid = img.width > 0 && img.height > 0 && img.naturalWidth !== 0;
                     if (isValid) {
                         return img;
@@ -791,14 +791,14 @@ export function initCrawler() {
                     imgData.data.set(pixels);
                     ctx.putImageData(imgData, 0, 0);
 
-                    // 注意：Cocos 中正常 Texture2D 在 GPU 里的存储方向使得 readPixels 读取后已经是正向，不需要再次垂直翻转
+                    // 注意：Cocos 中正常 Texture2D 在 GPU 裡的儲存方向使得 readPixels 讀取後已經是正向，不需要再次垂直翻轉
                     return canvas;
                 } catch (e) {
                     return null;
                 }
             }
 
-            // 动态获取 Spine 骨骼动画顶点的真实世界 AABB 包围盒
+            // 動態取得 Spine 骨骼動畫頂點的真實世界 AABB 包圍盒
             function getSpineWorldBounds(node) {
                 const eng = window.cc;
                 const spineComp = node.getComponent(eng.sp ? eng.sp.Skeleton : null) || 
@@ -859,13 +859,13 @@ export function initCrawler() {
                 return null;
             }
 
-            // 1. 局部 AABB 包围盒计算（转换为 PSD 相对坐标系，支持相对角度和缩放提取）
+            // 1. 區域 AABB 包圍盒計算（轉換為 PSD 相對座標系，支援相對角度和縮放提取）
             function getRelativeTransform(node) {
                 const eng = window.cc;
                 const spineComp = node.getComponent(eng.sp ? eng.sp.Skeleton : null) || 
                                   node.getComponent(eng.dragonBones ? eng.dragonBones.ArmatureDisplay : null);
                 
-                // 对 Spine 骨骼动画节点优先计算渲染世界包围盒，获取真正包含全身体态的宽高与坐标
+                // 對 Spine 骨骼動畫節點優先計算渲染世界包圍盒，取得真正包含全身體態的寬高與座標
                 if (spineComp) {
                     const wBox = getSpineWorldBounds(node);
                     if (wBox && wBox.width > 2 && wBox.height > 2) {
@@ -934,7 +934,7 @@ export function initCrawler() {
                 const right = Math.max(blPsd.x, brPsd.x, trPsd.x, tlPsd.x);
                 const bottom = Math.max(blPsd.y, brPsd.y, trPsd.y, tlPsd.y);
 
-                // 计算相对 rootNode 的旋转与缩放，考虑镜像翻转
+                // 計算相對 rootNode 的旋轉與縮放，考慮鏡像翻轉
                 let localScaleX = 1;
                 let localScaleY = 1;
                 if ('scale' in node && typeof node.scale === 'object') {
@@ -976,7 +976,7 @@ export function initCrawler() {
                 };
             }
 
-            // 2. Sprite 纹理像素提取与缩放/旋转变换
+            // 2. Sprite 紋理像素提取與縮放/旋轉變換
             function rasterizeSprite(sprite, transform) {
                 if (!sprite || !sprite.spriteFrame) return null;
                 const spriteFrame = sprite.spriteFrame;
@@ -998,8 +998,8 @@ export function initCrawler() {
                 const offset = spriteFrame.getOffset();
                 const originalSize = spriteFrame.getOriginalSize();
 
-                // 判断是否需要应用空白剔除的裁剪边距 (Trim)
-                // Cocos Creator 在 trim 启用且不是九宫格(Type.SLICED)的情况下才会保留透明边距
+                // 判斷是否需要套用空白剔除的裁剪邊距 (Trim)
+                // Cocos Creator 在 trim 啟用且不是九宮格(Type.SLICED)的情況下才會保留透明邊距
                 const useTrim = sprite.trim && sprite.type !== 1;
 
                 const tempCanvas = document.createElement('canvas');
@@ -1018,7 +1018,7 @@ export function initCrawler() {
                         const cy = origH / 2 - offset.y;
                         tempCtx.translate(cx, cy);
                         tempCtx.rotate(-Math.PI / 2);
-                        // 修正：无论旋转与否，在图集中裁剪的原始尺寸都是 rect.width 和 rect.height
+                        // 修正：無論旋轉與否，在圖集中裁剪的原始尺寸都是 rect.width 和 rect.height
                         tempCtx.drawImage(img, rect.x, rect.y, rect.width, rect.height, -rect.height / 2, -rect.width / 2, rect.height, rect.width);
                     } else {
                         const dx = origW / 2 - rect.width / 2 + offset.x;
@@ -1027,7 +1027,7 @@ export function initCrawler() {
                     }
                     tempCtx.restore();
                 } else {
-                    // 如果不使用 trim，直接渲染原图切片本身，不补充 transparent 外边距
+                    // 如果不使用 trim，直接渲染原圖切片本身，不補充 transparent 外邊距
                     const unrotatedW = rotated ? rect.height : rect.width;
                     const unrotatedH = rotated ? rect.width : rect.height;
                     const rectW = Math.max(2, unrotatedW) || 2;
@@ -1066,14 +1066,14 @@ export function initCrawler() {
                 const drawW = sprite.node.width;
                 const drawH = sprite.node.height;
 
-                // 9宫格绘制辅助函数 (带 Trim 透明边距扣除与 1px 纯色采样)
+                // 9宮格繪製輔助函式 (帶 Trim 透明邊距扣除與 1px 純色取樣)
                 function drawNineSlice(targetCtx, srcCanvas, w, h, ax, ay, insetL, insetR, insetT, insetB) {
                     const imgW = srcCanvas.width;
                     const imgH = srcCanvas.height;
                     const x0 = -ax * w;
                     const y0 = -(1 - ay) * h;
 
-                    // 计算因图集 Trim 产生的左/右/上/下透明偏移，修正物理切片 inset
+                    // 計算因圖集 Trim 產生的左/右/上/下透明偏移，修正實體切片 inset
                     const trimLeft = Math.max(0, originalSize.width / 2 - rect.width / 2 + offset.x);
                     const trimRight = Math.max(0, originalSize.width / 2 - rect.width / 2 - offset.x);
                     const trimTop = Math.max(0, originalSize.height / 2 - rect.height / 2 - offset.y);
@@ -1157,7 +1157,7 @@ export function initCrawler() {
                     }
                 }
 
-                const isSliced = sprite.type === 1; // 1 为 cc.Sprite.Type.SLICED
+                const isSliced = sprite.type === 1; // 1 為 cc.Sprite.Type.SLICED
                 const hasInsets = (spriteFrame.insetLeft > 0 || spriteFrame.insetRight > 0 || spriteFrame.insetTop > 0 || spriteFrame.insetBottom > 0);
 
                 if (isSliced && hasInsets) {
@@ -1180,7 +1180,7 @@ export function initCrawler() {
                 return canvas.toDataURL('image/png');
             }
 
-            // 3. Label 文字栅格化
+            // 3. Label 文字柵格化
             function rasterizeLabel(label, transform) {
                 if (!label || !label.string) return null;
                 const { box, angle, scaleX, scaleY } = transform;
@@ -1207,7 +1207,7 @@ export function initCrawler() {
                 const fontSize = label.fontSize || 20;
                 let fontFamily = label.fontFamily || 'Arial';
                 
-                // 解决自定义 TTF 字体映射
+                // 解決自訂 TTF 字型映射
                 if (label.font && !label.useSystemFont) {
                     fontFamily = label.font._fontFamily || label.font.name || label.font._name || fontFamily;
                 }
@@ -1219,7 +1219,7 @@ export function initCrawler() {
                 const ax = label.node.anchorX !== undefined ? label.node.anchorX : 0.5;
                 const width = label.node.width || 0;
 
-                // 核心算法修正：计算相对于 Canvas 边界盒的绝对 X 位置而非直接在 0 处绘制
+                // 核心演算法修正：計算相對於 Canvas 邊界盒的絕對 X 位置而非直接在 0 處繪製
                 if (label.horizontalAlign === 0) {
                     textAlign = 'left';
                     textX = -ax * width;
@@ -1235,7 +1235,7 @@ export function initCrawler() {
                 const ay = label.node.anchorY !== undefined ? label.node.anchorY : 0.5;
                 const height = label.node.height || 0;
 
-                // 换行拆分与自动包装算法
+                // 換行拆分與自動包裝演算法
                 const lines = [];
                 if (label.enableWrapText && label.overflow !== 0 && width > 0) {
                     const rawString = label.string;
@@ -1295,20 +1295,20 @@ export function initCrawler() {
                 return canvas.toDataURL('image/png');
             }
 
-            // 3.5 Skeletal 骨骼动画 (Spine/DragonBones) 节点相机截图
+            // 3.5 Skeletal 骨骼動畫 (Spine/DragonBones) 節點相機截圖
             function rasterizeSkeletal(node, transform) {
                 const eng = window.cc;
                 const spineComp = node.getComponent(eng.sp ? eng.sp.Skeleton : null) || 
                                   node.getComponent(eng.dragonBones ? eng.dragonBones.ArmatureDisplay : null);
                 
-                // 1. 强制更新骨骼姿态 RenderData
+                // 1. 強制更新骨骼姿態 RenderData
                 if (spineComp) {
                     if (typeof spineComp._updateRenderData === 'function') {
                         try { spineComp._updateRenderData(); } catch(e) {}
                     }
                 }
 
-                // 2. 获取真实世界包围盒
+                // 2. 取得真實世界包圍盒
                 let wBox = null;
                 if (typeof node.getBoundingBoxToWorld === 'function') {
                     try { wBox = node.getBoundingBoxToWorld(); } catch(e) {}
@@ -1329,7 +1329,7 @@ export function initCrawler() {
                 let cameraNode = null;
                 let rt = null;
                 try {
-                    // 挂载在 scene 根节点下的独立世界坐标系相机，消除父节点 scale / anchor 偏移打乱
+                    // 掛載在 scene 根節點下的獨立世界座標系相機，消除父節點 scale / anchor 偏移打亂
                     cameraNode = new eng.Node('__mcp_temp_spine_camera');
                     scene.addChild(cameraNode);
 
@@ -1348,13 +1348,13 @@ export function initCrawler() {
                     rt.initWithSize(width, height);
                     camera.targetTexture = rt;
 
-                    // 手动渲染该节点及其子树
+                    // 手動渲染該節點及其子樹
                     camera.render(node);
 
                     const pixels = rt.readPixels();
                     if (!pixels || pixels.length === 0) return null;
 
-                    // 检查像素数组是否全为透明全零
+                    // 檢查像素陣列是否全為透明全零
                     let hasAlpha = false;
                     for (let i = 3; i < pixels.length; i += 4) {
                         if (pixels[i] > 0) {
@@ -1401,7 +1401,7 @@ export function initCrawler() {
                 }
             }
 
-            // 4. DFS 遍历生成
+            // 4. DFS 遍歷生成
             function traverse(node, results) {
                 if (!node || node.active === false) return;
                 
@@ -1409,7 +1409,7 @@ export function initCrawler() {
                 let sprite = node.getComponent(window.cc.Sprite);
                 let label = node.getComponent(window.cc.Label);
                 
-                // 检测是否为骨骼动画节点
+                // 偵測是否為骨骼動畫節點
                 let isSkeletal = false;
                 const eng = window.cc;
                 if (window.sp && window.sp.Skeleton && node.getComponent(window.sp.Skeleton)) {
@@ -1430,7 +1430,7 @@ export function initCrawler() {
                 }
 
                 if (hasChildren && !isSkeletal) {
-                    // 为容器节点创建组文件夹
+                    // 為容器節點建立群組資料夾
                     results.push({
                         name: node.name,
                         type: 'group',
@@ -1439,7 +1439,7 @@ export function initCrawler() {
                         visible: node.active !== false
                     });
 
-                    // 如果容器节点自身带有 Sprite 或 Label，作为背景/内容图层插入到该组文件夹最底层
+                    // 如果容器節點自身帶有 Sprite 或 Label，作為背景/內容圖層插入到該群組資料夾最底層
                     if (sprite || label) {
                         const transform = getRelativeTransform(node);
                         let imgBase64 = null;
@@ -1463,12 +1463,12 @@ export function initCrawler() {
                         }
                     }
 
-                    // 遍历子节点
+                    // 遍歷子節點
                     for (let i = 0; i < node.childrenCount; i++) {
                         traverse(node.children[i], results);
                     }
 
-                    // 闭合文件夹
+                    // 閉合資料夾
                     results.push({
                         name: node.name,
                         type: 'group_end',
@@ -1476,7 +1476,7 @@ export function initCrawler() {
                         opacity: 0, visible: false
                     });
                 } else {
-                    // 叶子节点直接导出图片/文字/骨骼图层
+                    // 葉子節點直接匯出圖片/文字/骨骼圖層
                     if (sprite || label || isSkeletal) {
                         const transform = getRelativeTransform(node);
                         let imgBase64 = null;

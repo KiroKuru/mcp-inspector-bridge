@@ -1,20 +1,20 @@
 // @ts-nocheck
 /**
- * 遮罩（cc.Mask）诊断模块
+ * 遮罩（cc.Mask）診斷模組
  *
- * 背景：部分项目在插件面板的 <webview> 中运行时，cc.Mask 遮罩下的子节点会整体消失、
- * 露出底下的白色背景，而在普通浏览器预览中正常。cc.Mask 完全依赖模板缓冲（stencil）：
- *   1. clear 阶段：stencilFunc(NEVER) + failOp=ZERO/REPLACE 清位
- *   2. area  阶段：stencilFunc(NEVER) + failOp=REPLACE 写入形状对应的位
- *   3. 子节点：    stencilFunc(EQUAL, 累计位) 只画在形状内
- * 只要"写入"没发生或"测试位"与"写入位"对不上，子节点就会被整体裁掉，露出父级白底。
+ * 背景：部分專案在插件面板的 <webview> 中執行時，cc.Mask 遮罩下的子節點會整體消失、
+ * 露出底下的白色背景，而在普通瀏覽器預覽中正常。cc.Mask 完全依賴模板緩衝（stencil）：
+ *   1. clear 階段：stencilFunc(NEVER) + failOp=ZERO/REPLACE 清位
+ *   2. area  階段：stencilFunc(NEVER) + failOp=REPLACE 寫入形狀對應的位
+ *   3. 子節點：    stencilFunc(EQUAL, 累計位) 只畫在形狀內
+ * 只要「寫入」沒發生或「測試位」與「寫入位」對不上，子節點就會被整體裁掉，露出父級白底。
  *
- * 本模块只做旁路观测（所有 GL 包装都是原样透传），不会修改任何渲染状态：
- *   - 记录 WebGL 上下文真实属性（stencil / STENCIL_BITS）与上下文的来源，判断是否有人抢跑
- *     创建了无模板缓冲的上下文；
- *   - 统计每帧 stencil 调用，并在"场景里有 Mask 但一帧内没有任何 stencil 调用"时告警；
- *   - 遍历场景导出每个 Mask 的类型 / inverted / alphaThreshold / 材质完整性 / 贴图匹配情况；
- *   - 暴露 window.__mcpMaskDiag() 手动取完整报告（游戏 DevTools 控制台可直接执行）。
+ * 本模組只做旁路觀測（所有 GL 包裝都是原樣透傳），不會修改任何渲染狀態：
+ *   - 記錄 WebGL 上下文真實屬性（stencil / STENCIL_BITS）與上下文的來源，判斷是否有人搶跑
+ *     建立了無模板緩衝的上下文；
+ *   - 統計每幀 stencil 呼叫，並在「場景裡有 Mask 但一幀內沒有任何 stencil 呼叫」時告警；
+ *   - 遍歷場景匯出每個 Mask 的類型 / inverted / alphaThreshold / 材質完整性 / 貼圖符合情況；
+ *   - 暴露 window.__mcpMaskDiag() 手動取完整報告（遊戲 DevTools 主控台可直接執行）。
  */
 
 import { getCcEngine } from './engine-helper';
@@ -44,7 +44,7 @@ const STENCIL_OP_NAMES: any = {
     34056: 'DECR_WRAP',
 };
 
-// gfx 枚举（注意与 GL 常量不同：gfx 里 DISABLE=0 / ENABLE=1 / INHERIT=2）
+// gfx 列舉（注意與 GL 常數不同：gfx 裡 DISABLE=0 / ENABLE=1 / INHERIT=2）
 const GFX_STENCIL_TEST_NAMES: any = { 0: 'DISABLE', 1: 'ENABLE', 2: 'INHERIT' };
 
 const MASK_TYPE_NAMES: any = { 0: 'RECT', 1: 'ELLIPSE', 2: 'IMAGE_STENCIL' };
@@ -112,8 +112,8 @@ function pushTrace(entry: any) {
 }
 
 /**
- * 在引擎真实上下文上安装只读的 stencil 旁路记录器。
- * 所有函数均为原样透传，唯一副作用是计数器与环形缓冲。
+ * 在引擎真實上下文上安裝唯讀的 stencil 旁路記錄器。
+ * 所有函式均為原樣透傳，唯一副作用是計數器與環形緩衝。
  */
 export function installMaskDiagnostics(gl: any, source?: string) {
     if (!gl || state.hooked || state.gl === gl) return;
@@ -161,7 +161,7 @@ export function installMaskDiagnostics(gl: any, source?: string) {
     wrap('stencilMaskSeparate', (args) => record('stencilMaskSeparate', args, `face=${args[0]} mask=${args[1]}`));
     wrap('clearStencil', (args) => record('clearStencil', args, `s=${args[0]}`));
 
-    // enable / disable 只在 STENCIL_TEST 上计数，避免污染 trace
+    // enable / disable 只在 STENCIL_TEST 上計數，避免污染 trace
     const STENCIL_TEST = gl.STENCIL_TEST;
     const originalEnable = gl.enable;
     if (typeof originalEnable === 'function') {
@@ -192,7 +192,7 @@ export function installMaskDiagnostics(gl: any, source?: string) {
         backup.clear = originalClear;
         const STENCIL_BUFFER_BIT = gl.STENCIL_BUFFER_BIT;
         gl.clear = function (bits: any) {
-            // 帧首清屏也会带 STENCIL_BUFFER_BIT，只进 trace 不计数，避免掩盖"整帧没有遮罩批次"的告警
+            // 幀首清屏也會帶 STENCIL_BUFFER_BIT，只進 trace 不計數，避免掩蓋「整幀沒有遮罩批次」的告警
             if (bits & STENCIL_BUFFER_BIT) {
                 pushTrace({ f: state.frameStamp, t: Math.round(performance.now()), c: 'clear', d: 'STENCIL_BUFFER_BIT' });
             }
@@ -203,11 +203,11 @@ export function installMaskDiagnostics(gl: any, source?: string) {
     state.backup = backup;
     try {
         window.__mcpGLStencilRecorder = { state, backup };
-        Logger.log('[McpMaskDiag] stencil 旁路记录器已挂载（只读透传，不改渲染状态）');
+        Logger.log('[McpMaskDiag] stencil 旁路記錄器已掛載（唯讀透傳，不改渲染狀態）');
     } catch (e) { }
 }
 
-/** 还原 stencil 记录器（A/B 排查用，不影响 profiler 的统计 Hook） */
+/** 還原 stencil 記錄器（A/B 排查用，不影響 profiler 的統計 Hook） */
 export function restoreMaskDiagnostics() {
     if (!state.hooked || !state.gl || !state.backup) return false;
     const gl = state.gl;
@@ -216,7 +216,7 @@ export function restoreMaskDiagnostics() {
     });
     state.backup = null;
     state.hooked = false;
-    Logger.log('[McpMaskDiag] stencil 旁路记录器已还原');
+    Logger.log('[McpMaskDiag] stencil 旁路記錄器已還原');
     return true;
 }
 
@@ -235,7 +235,7 @@ function bindDirectorFrames() {
             state.opsThisFrame = 0;
             state.frameStamp++;
             state.frames++;
-            // 只保留最近两帧的 trace，避免无限增长
+            // 只保留最近兩幀的 trace，避免無限增長
             if (state.traces.length > FRAME_TRACE_LIMIT / 2) {
                 state.traces = state.traces.slice(-Math.floor(FRAME_TRACE_LIMIT / 2));
             }
@@ -446,8 +446,8 @@ function collectMasks() {
 }
 
 function decodeStencilTrace(traces: any[]) {
-    // 把一帧内的调用序列压缩成可读的"遮罩批次"摘要：
-    // write 批次（NEVER + ZERO/REPLACE 的位操作）与最后的测试位（EQUAL）
+    // 把一幀內的呼叫序列壓縮成可讀的「遮罩批次」摘要：
+    // write 批次（NEVER + ZERO/REPLACE 的位操作）與最後的測試位（EQUAL）
     const writes = [];
     let lastTest = null;
     let enabled = null;
@@ -504,49 +504,49 @@ export function collectMaskReport() {
     const warnings: string[] = [];
 
     if (eng && renderType !== null && webglRenderType !== null && renderType !== webglRenderType) {
-        warnings.push(`引擎当前不是 WebGL 渲染模式（renderType=${renderType}），cc.Mask 在 Canvas 模式下不受支持`);
+        warnings.push(`引擎目前不是 WebGL 渲染模式（renderType=${renderType}），cc.Mask 在 Canvas 模式下不受支援`);
     }
     if (attrs && attrs.stencil === false) {
-        warnings.push('WebGL 上下文的 stencil 属性为 false：模板缓冲缺失，cc.Mask 会失效（注意：无模板缓冲时 clear-stencil 的全屏白色矩形会通过模板测试，可能整片刷白）');
+        warnings.push('WebGL 上下文的 stencil 屬性為 false：模板緩衝缺失，cc.Mask 會失效（注意：無模板緩衝時 clear-stencil 的全螢幕白色矩形會通過模板測試，可能整片刷白）');
     }
     if (stencilBits === 0) {
-        warnings.push('gl.getParameter(STENCIL_BITS) = 0：当前帧缓冲没有模板位，cc.Mask 无法工作');
+        warnings.push('gl.getParameter(STENCIL_BITS) = 0：目前幀緩衝沒有模板位，cc.Mask 無法運作');
     }
     if (stencilBits !== null && stencilBits > 0 && stencilBits < 8 && masks.length) {
-        warnings.push(`STENCIL_BITS=${stencilBits}（引擎按 8 层遮罩设计），嵌套遮罩超过 ${stencilBits} 层会裁剪异常`);
+        warnings.push(`STENCIL_BITS=${stencilBits}（引擎按 8 層遮罩設計），巢狀遮罩超過 ${stencilBits} 層會裁剪異常`);
     }
-    if (contextLost) warnings.push('WebGL 上下文已丢失（isContextLost=true），所有遮罩状态都会失效');
+    if (contextLost) warnings.push('WebGL 上下文已遺失（isContextLost=true），所有遮罩狀態都會失效');
     if (masks.length && state.frames > 30 && state.opsTotal === 0) {
-        warnings.push(`场景中存在 ${masks.length} 个 Mask，但从未观察到任何 stencil 调用（遮罩可能没有走模板路径）`);
+        warnings.push(`場景中存在 ${masks.length} 個 Mask，但從未觀察到任何 stencil 呼叫（遮罩可能沒有走模板路徑）`);
     } else if (masks.length && state.frames > 30 && state.opsLastFrame === 0) {
-        warnings.push(`场景中存在 ${masks.length} 个 Mask，但上一帧没有任何 stencil 调用（遮罩可能被跳过/未渲染）`);
+        warnings.push(`場景中存在 ${masks.length} 個 Mask，但上一幀沒有任何 stencil 呼叫（遮罩可能被跳過/未渲染）`);
     }
     if (decoded.lastTest && decoded.writes.length && decoded.refMatch === false) {
-        warnings.push(`疑似遮罩写入位与测试位不匹配：最后测试 ref=${decoded.lastTest.ref}/mask=${decoded.lastTest.mask}，` +
-            `写入批次=${JSON.stringify(decoded.writes)}。这会让遮罩子节点整体被裁掉，露出父级底色`);
+        warnings.push(`疑似遮罩寫入位與測試位不符合：最後測試 ref=${decoded.lastTest.ref}/mask=${decoded.lastTest.mask}，` +
+            `寫入批次=${JSON.stringify(decoded.writes)}。這會讓遮罩子節點整體被裁掉，露出父級底色`);
     }
     masks.forEach((m: any) => {
         if (!m.materials.main || !m.materials.enable || !m.materials.clear) {
-            warnings.push(`[${m.path}] Mask 材质不完整（main/enable/clear=${m.materials.main}/${m.materials.enable}/${m.materials.clear}），会触发 Error 9000 类问题`);
+            warnings.push(`[${m.path}] Mask 材質不完整（main/enable/clear=${m.materials.main}/${m.materials.enable}/${m.materials.clear}），會觸發 Error 9000 類問題`);
         }
         if (m.type === 'IMAGE_STENCIL') {
             if (!m.spriteFrame || !m.spriteFrame.texture) {
-                warnings.push(`[${m.path}] IMAGE_STENCIL 遮罩没有 spriteFrame/贴图，stencil 形状不会被写入`);
+                warnings.push(`[${m.path}] IMAGE_STENCIL 遮罩沒有 spriteFrame/貼圖，stencil 形狀不會被寫入`);
             } else if (m.spriteFrame.loaded === false) {
-                warnings.push(`[${m.path}] IMAGE_STENCIL 遮罩贴图尚未加载完成（textureLoaded=false）`);
+                warnings.push(`[${m.path}] IMAGE_STENCIL 遮罩貼圖尚未載入完成（textureLoaded=false）`);
             }
             if (m.maskTextureMatchesSpriteFrame === false) {
-                warnings.push(`[${m.path}] 遮罩材质上的贴图与 spriteFrame 当前贴图不一致（动态图集重打包后材质未刷新）`);
+                warnings.push(`[${m.path}] 遮罩材質上的貼圖與 spriteFrame 目前貼圖不一致（動態圖集重打包後材質未重新整理）`);
             }
         }
         if (m.sameNodeRenderComponents.length) {
-            warnings.push(`[${m.path}] Mask 与渲染组件挂在同一节点（${m.sameNodeRenderComponents.join(',')}），官方限制会导致遮罩区域显示为白底`);
+            warnings.push(`[${m.path}] Mask 與渲染元件掛在同一節點（${m.sameNodeRenderComponents.join(',')}），官方限制會導致遮罩區域顯示為白底`);
         }
         if (m.renderedByCamera === false) {
-            warnings.push(`[${m.path}] 没有任何启用的相机 cullingMask 包含该节点分组（groupIndex=${m.groupIndex}），其子节点不会被绘制`);
+            warnings.push(`[${m.path}] 沒有任何啟用的相機 cullingMask 包含該節點分組（groupIndex=${m.groupIndex}），其子節點不會被繪製`);
         }
         if (m.activeInHierarchy === false) {
-            warnings.push(`[${m.path}] Mask 节点在层级中未激活（activeInHierarchy=false）`);
+            warnings.push(`[${m.path}] Mask 節點在層級中未啟用（activeInHierarchy=false）`);
         }
     });
 
@@ -585,58 +585,58 @@ export function collectMaskReport() {
 
 export function formatMaskReport(report: any) {
     const lines: string[] = [];
-    lines.push('==================== 遮罩(Mask)诊断报告 ====================');
-    lines.push(`生成时间: ${report.generatedAt}`);
+    lines.push('==================== 遮罩(Mask)診斷報告 ====================');
+    lines.push(`生成時間: ${report.generatedAt}`);
     const e = report.engine || {};
     lines.push(`引擎: ${e.version || '?'} | renderType=${e.renderType} | WebGL模式=${e.isWebGL} | cc.Mask=${e.maskClassPresent}`);
     const c = report.context || {};
     const attrs = c.attributes || {};
-    lines.push(`上下文: ${c.probeSource} | stencil属性=${attrs.stencil} | STENCIL_BITS=${c.stencilBits} | DEPTH_BITS=${c.depthBits} | lost=${c.contextLost}`);
+    lines.push(`上下文: ${c.probeSource} | stencil屬性=${attrs.stencil} | STENCIL_BITS=${c.stencilBits} | DEPTH_BITS=${c.depthBits} | lost=${c.contextLost}`);
     lines.push(`渲染器: ${c.rendererString} | ${c.versionString}`);
     if (c.capturedByProbe) {
-        lines.push(`上下文捕获: type=${c.capturedByProbe.type} canvas=#${c.capturedByProbe.canvasId} size=${c.capturedByProbe.canvasSize} 请求属性=${JSON.stringify(c.capturedByProbe.attrs)}`);
+        lines.push(`上下文擷取: type=${c.capturedByProbe.type} canvas=#${c.capturedByProbe.canvasId} size=${c.capturedByProbe.canvasSize} 請求屬性=${JSON.stringify(c.capturedByProbe.attrs)}`);
     }
     const s = report.stencil || {};
-    lines.push(`stencil 调用: 总计=${s.opsTotal} 上一帧=${s.opsLastFrame} 有调用的帧数=${s.framesWithOps}/${s.framesObserved}`);
+    lines.push(`stencil 呼叫: 總計=${s.opsTotal} 上一幀=${s.opsLastFrame} 有呼叫的幀數=${s.framesWithOps}/${s.framesObserved}`);
     const d = s.lastFrameDecoded || {};
     if (d.lastTest) {
-        lines.push(`一帧解码: 测试=${d.lastTest.func}(ref=${d.lastTest.ref},mask=${d.lastTest.mask}) 写入批次=${JSON.stringify(d.writes)} 位匹配=${d.refMatch}`);
+        lines.push(`一幀解碼: 測試=${d.lastTest.func}(ref=${d.lastTest.ref},mask=${d.lastTest.mask}) 寫入批次=${JSON.stringify(d.writes)} 位符合=${d.refMatch}`);
     }
-    lines.push(`Mask 数量: ${report.masks.length}`);
+    lines.push(`Mask 數量: ${report.masks.length}`);
     report.masks.forEach((m: any, idx: number) => {
         lines.push(`  [${idx}] ${m.path}`);
-        lines.push(`      类型=${m.type} inverted=${m.inverted} alphaThreshold=${m.alphaThreshold} 嵌套层=${m.nestingDepth} active=${m.active}/${m.activeInHierarchy} enabled=${m.enabled} group=${m.groupIndex} 相机可见=${m.renderedByCamera}`);
-        lines.push(`      材质 main/enable/exit/clear=${m.materials.main}/${m.materials.enable}/${m.materials.exit}/${m.materials.clear} | 同节点渲染组件=${m.sameNodeRenderComponents.length ? m.sameNodeRenderComponents.join(',') : '无'} | 子树渲染组件=${m.descendantRenderComponents}`);
+        lines.push(`      類型=${m.type} inverted=${m.inverted} alphaThreshold=${m.alphaThreshold} 巢狀層=${m.nestingDepth} active=${m.active}/${m.activeInHierarchy} enabled=${m.enabled} group=${m.groupIndex} 相機可見=${m.renderedByCamera}`);
+        lines.push(`      材質 main/enable/exit/clear=${m.materials.main}/${m.materials.enable}/${m.materials.exit}/${m.materials.clear} | 同節點渲染元件=${m.sameNodeRenderComponents.length ? m.sameNodeRenderComponents.join(',') : '無'} | 子樹渲染元件=${m.descendantRenderComponents}`);
         if (m.spriteFrame) {
-            lines.push(`      spriteFrame=${m.spriteFrame.name || m.spriteFrame.uuid} loaded=${m.spriteFrame.loaded} texture=${m.spriteFrame.texture ? (m.spriteFrame.texture.name || m.spriteFrame.texture.uuid) + ' ' + m.spriteFrame.texture.width + 'x' + m.spriteFrame.texture.height + ' atlas=' + m.spriteFrame.texture.isDynamicAtlas + ' rt=' + m.spriteFrame.texture.isRenderTexture : 'null'} 贴图一致=${m.maskTextureMatchesSpriteFrame}`);
+            lines.push(`      spriteFrame=${m.spriteFrame.name || m.spriteFrame.uuid} loaded=${m.spriteFrame.loaded} texture=${m.spriteFrame.texture ? (m.spriteFrame.texture.name || m.spriteFrame.texture.uuid) + ' ' + m.spriteFrame.texture.width + 'x' + m.spriteFrame.texture.height + ' atlas=' + m.spriteFrame.texture.isDynamicAtlas + ' rt=' + m.spriteFrame.texture.isRenderTexture : 'null'} 貼圖一致=${m.maskTextureMatchesSpriteFrame}`);
         }
         if (m.stencil && m.stencil.enable) {
             const st = m.stencil.enable;
-            lines.push(`      enable材质模板: test=${st.test} func=${st.func} ref=${st.ref} readMask=${st.readMask} writeMask=${st.writeMask} ops=${st.failOp}/${st.zFailOp}/${st.zPassOp}`);
+            lines.push(`      enable材質模板: test=${st.test} func=${st.func} ref=${st.ref} readMask=${st.readMask} writeMask=${st.writeMask} ops=${st.failOp}/${st.zFailOp}/${st.zPassOp}`);
         }
     });
     if (s.lastFrameTrace && s.lastFrameTrace.length) {
-        lines.push('上一帧 stencil 调用序列:');
+        lines.push('上一幀 stencil 呼叫序列:');
         s.lastFrameTrace.forEach((t: string) => lines.push(`  ${t}`));
     }
     if (report.warnings.length) {
         lines.push('⚠ 告警:');
         report.warnings.forEach((w: string) => lines.push(`  - ${w}`));
     } else {
-        lines.push('未发现模板缓冲/材质层面的硬性异常。若画面仍然异常，请对比普通浏览器预览，并对同一场景执行 __mcpMaskDiag() 比对报告。');
+        lines.push('未發現模板緩衝/材質層面的硬性異常。若畫面仍然異常，請對比普通瀏覽器預覽，並對同一場景執行 __mcpMaskDiag() 比對報告。');
     }
     lines.push('===========================================================');
     return lines.join('\n');
 }
 
 /**
- * 初始化：只做静默准备（绑定帧事件 + 挂载 stencil 旁路记录器），默认不向控制台输出任何日志。
- * 诊断报告仅在显式调用 __mcpMaskDiag() 时输出。
- * 注意：绝不主动调用 canvas.getContext()，避免抢在引擎之前用默认属性（stencil:false）创建上下文。
+ * 初始化：只做靜默準備（綁定幀事件 + 掛載 stencil 旁路記錄器），預設不向主控台輸出任何日誌。
+ * 診斷報告僅在顯式呼叫 __mcpMaskDiag() 時輸出。
+ * 注意：絕不主動呼叫 canvas.getContext()，避免搶在引擎之前用預設屬性（stencil:false）建立上下文。
  */
 export function initMaskDiagnostics() {
     safe(() => getStore());
-    // 静默轮询：绑定 director 帧事件 + 挂载只读 stencil 记录器
+    // 靜默輪詢：綁定 director 幀事件 + 掛載唯讀 stencil 記錄器
     const timer = setInterval(() => {
         safe(() => bindDirectorFrames());
         const eng = getEngine();
@@ -645,7 +645,7 @@ export function initMaskDiagnostics() {
             if (gl) installMaskDiagnostics(gl);
         }
     }, 1000);
-    // 30 秒后停止主动轮询（已挂载的记录器与手动接口继续可用）
+    // 30 秒後停止主動輪詢（已掛載的記錄器與手動介面繼續可用）
     setTimeout(() => {
         try { clearInterval(timer); } catch (e) { }
     }, 30000);
@@ -661,10 +661,10 @@ export function initMaskDiagnostics() {
         window.__mcpMaskDiagRestore = restoreMaskDiagnostics;
         window.__mcpMaskDiagHelp = function () {
             console.log('[McpMaskDiag] 可用命令：\n' +
-                '  __mcpMaskDiag()        - 打印并返回完整遮罩诊断报告(JSON)\n' +
-                '  __mcpDisableGLHooks()  - 还原本插件全部 WebGL Hook（A/B 排查）\n' +
-                '  __mcpGLHookStatus()    - 查看 Hook 状态\n' +
-                '  __mcpMaskDiagRestore() - 仅还原 stencil 旁路记录器');
+                '  __mcpMaskDiag()        - 列印並回傳完整遮罩診斷報告(JSON)\n' +
+                '  __mcpDisableGLHooks()  - 還原本插件全部 WebGL Hook（A/B 排查）\n' +
+                '  __mcpGLHookStatus()    - 檢視 Hook 狀態\n' +
+                '  __mcpMaskDiagRestore() - 僅還原 stencil 旁路記錄器');
         };
     });
 }

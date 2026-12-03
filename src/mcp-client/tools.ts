@@ -24,7 +24,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                     description: "Capture the real-time screen of the game, including game UI and rendering elements. Return it as an image.",
                     inputSchema: { type: "object", properties: {}, required: [] },
                 },
-                // --- 多开与通讯增强 ---
+                // --- 多開與通訊增強 ---
                 {
                     name: "get_active_instances",
                     description: "Scan local ports (4456-4556) to find all running Cocos Creator instances and return their project paths and connection ports.",
@@ -39,7 +39,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                         required: ["port"] 
                     },
                 },
-                // --- 资产与组件交互 ---
+                // --- 資產與元件互動 ---
                 {
                     name: "get_node_detail",
                     description: "Get detailed information about a node by UUID.",
@@ -114,7 +114,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                     description: "Get current game runtime performance stats including FPS, DrawCall and CPU logic/render times.",
                     inputSchema: { type: "object", properties: {}, required: [] },
                 },
-                // --- 性能分析工具 (Phase 4) ---
+                // --- 效能分析工具 (Phase 4) ---
                 {
                     name: "analyze_performance",
                     description: "Analyze game performance data: FPS statistics, frame time distribution, memory usage trends, and leak detection. Returns structured data for performance diagnosis.",
@@ -172,42 +172,42 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                 },
                 {
                     name: "install_script",
-                    description: "安装或更新用户脚本。传入完整脚本内容（含 // ==McpScript== 元数据块）。脚本将获得声明的 @grant 权限并立即启用。",
+                    description: "安裝或更新使用者腳本。傳入完整腳本內容（含 // ==McpScript== 中繼資料區塊）。腳本將獲得聲明的 @grant 權限並立即啟用。",
                     inputSchema: {
                         type: "object",
                         properties: {
-                            name: { type: "string", description: "脚本文件名，如 my-script.user.js" },
-                            code: { type: "string", description: "脚本完整内容（包含 // ==McpScript== 元数据头部）" }
+                            name: { type: "string", description: "腳本檔名，如 my-script.user.js" },
+                            code: { type: "string", description: "腳本完整內容（包含 // ==McpScript== 中繼資料標頭）" }
                         },
                         required: ["name", "code"]
                     },
                 },
                 {
                     name: "enable_script",
-                    description: "启用一个已安装的脚本，恢复其 MCP 工具和定时器。",
+                    description: "啟用一個已安裝的腳本，恢復其 MCP 工具和定時器。",
                     inputSchema: {
                         type: "object",
-                        properties: { name: { type: "string", description: "脚本文件名" } },
+                        properties: { name: { type: "string", description: "腳本檔名" } },
                         required: ["name"]
                     },
                 },
                 {
                     name: "disable_script",
-                    description: "停用一个正在运行的脚本，注销其 MCP 工具并清除定时器。",
+                    description: "停用一個正在執行的腳本，註銷其 MCP 工具並清除定時器。",
                     inputSchema: {
                         type: "object",
-                        properties: { name: { type: "string", description: "脚本文件名" } },
+                        properties: { name: { type: "string", description: "腳本檔名" } },
                         required: ["name"]
                     },
                 },
                 {
                     name: "list_scripts",
-                    description: "列出所有已安装的用户脚本及其运行状态。",
+                    description: "列出所有已安裝的使用者腳本及其執行狀態。",
                     inputSchema: { type: "object", properties: {}, required: [] },
                 },
                 {
                     name: "refresh_preview",
-                    description: "主动刷新 Cocos Creator 游戏预览窗口，使最新代码和资源在预览中生效。用于用户关闭自动刷新或预览未及时更新时调用。",
+                    description: "主動重新整理 Cocos Creator 遊戲預覽視窗，使最新程式碼和資源在預覽中生效。用於使用者關閉自動重新整理或預覽未及時更新時呼叫。",
                     inputSchema: { type: "object", properties: {}, required: [] },
                 },
             ],
@@ -220,7 +220,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
         try {
             if (name === "ping") {
                 await sendRpcToCocos('ping');
-                return { content: [{ type: "text", text: `来自 Cocos 插件的响应：pong (MCP 协议已打通，当前焦点端口: ${getActiveInstance() || '默认'})` }] };
+                return { content: [{ type: "text", text: `來自 Cocos 插件的回應：pong (MCP 協定已打通，目前焦點連接埠: ${getActiveInstance() || '預設'})` }] };
             }
             if (name === "get_active_instances") {
                 const instances = await scanActiveInstances();
@@ -230,24 +230,24 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                 const port = Number(args.port);
                 if (port >= 4456 && port <= 65535) {
                     setActiveInstance(port);
-                    return { content: [{ type: "text", text: `焦点已切换至端口: ${port}` }] };
+                    return { content: [{ type: "text", text: `焦點已切換至連接埠: ${port}` }] };
                 }
                 throw new Error(`Invalid port: ${port}`);
             }
 
-            // --- 性能分析工具处理 (Phase 4) ---
+            // --- 效能分析工具處理 (Phase 4) ---
             if (name === "analyze_performance") {
                 const timeRange = Math.min(Number(args.timeRange) || 60, 300);
                 const includeMemory = args.includeMemory !== false;
                 const includeFrameTimeline = args.includeFrameTimeline !== false;
 
-                // 收集性能数据
+                // 收集效能資料
                 const perfData: any = {
                     timestamp: Date.now(),
                     timeRangeSeconds: timeRange
                 };
 
-                // 获取运行时统计
+                // 取得執行時統計
                 const runtimeStats = await sendRpcToCocos('get_runtime_stats', {});
                 if (runtimeStats && runtimeStats.content && runtimeStats.content[0]) {
                     try {
@@ -257,7 +257,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                     }
                 }
 
-                // 获取帧时间线
+                // 取得幀時間線
                 if (includeFrameTimeline) {
                     const frameData = await sendRpcToCocos('get_frame_timeline', { limit: Math.min(timeRange * 60, 600) });
                     if (frameData && frameData.content && frameData.content[0]) {
@@ -269,7 +269,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
                     }
                 }
 
-                // 获取内存分析
+                // 取得記憶體分析
                 if (includeMemory) {
                     const memLeakReport = await sendRpcToCocos('get_memory_leak_report', {});
                     if (memLeakReport && memLeakReport.content && memLeakReport.content[0]) {
@@ -337,7 +337,7 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
         } catch (e: any) {
             let msg = e.message;
             if (msg.includes('ECONNREFUSED')) {
-                msg = "无法连接到 Cocos Plugin 的底层端口，请确保相关项目在 Cocos 编辑器内已打开并且插件已正确加载！";
+                msg = "無法連線到 Cocos Plugin 的底層連接埠，請確保相關專案在 Cocos 編輯器內已開啟並且插件已正確載入！";
             }
             return {
                 isError: true,
@@ -348,78 +348,78 @@ export function setupTools(server: Server, sendRpcToCocos: (method: string, args
 }
 
 /**
- * 生成性能分析摘要（供 LLM 快速理解）
+ * 生成效能分析摘要（供 LLM 快速理解）
  */
 function generatePerformanceSummary(perfData: any): string {
     const lines: string[] = [];
 
-    lines.push('## 性能分析摘要\n');
+    lines.push('## 效能分析摘要\n');
 
     // FPS 分析
     if (perfData.runtimeStats) {
         const stats = perfData.runtimeStats;
         if (stats.fps !== undefined) {
-            lines.push(`### 帧率`);
-            lines.push(`- 当前 FPS: ${stats.fps}`);
+            lines.push(`### 幀率`);
+            lines.push(`- 目前 FPS: ${stats.fps}`);
             if (stats.avgFps !== undefined) lines.push(`- 平均 FPS: ${stats.avgFps}`);
             if (stats.fps1pLow !== undefined) lines.push(`- 1% Low FPS: ${stats.fps1pLow}`);
             if (stats.fps01pLow !== undefined) lines.push(`- 0.1% Low FPS: ${stats.fps01pLow}`);
 
-            // 帧率健康度评估
+            // 幀率健康度評估
             const avgFps = stats.avgFps || stats.fps;
             if (avgFps >= 55) {
-                lines.push(`- ✅ 帧率表现优秀 (≥55 FPS)`);
+                lines.push(`- ✅ 幀率表現優秀 (≥55 FPS)`);
             } else if (avgFps >= 30) {
-                lines.push(`- ⚠️ 帧率尚可，但有优化空间 (30-55 FPS)`);
+                lines.push(`- ⚠️ 幀率尚可，但有最佳化空間 (30-55 FPS)`);
             } else {
-                lines.push(`- 🚨 帧率过低，需要优化 (<30 FPS)`);
+                lines.push(`- 🚨 幀率過低，需要最佳化 (<30 FPS)`);
             }
         }
 
-        // 渲染统计
+        // 渲染統計
         lines.push(`\n### 渲染`);
         if (stats.drawCall !== undefined) lines.push(`- DrawCall: ${stats.drawCall}`);
-        if (stats.logicTime !== undefined) lines.push(`- 逻辑耗时: ${stats.logicTime} ms`);
-        if (stats.renderTime !== undefined) lines.push(`- 渲染耗时: ${stats.renderTime} ms`);
-        if (stats.gpuTime !== undefined) lines.push(`- GPU 耗时: ${stats.gpuTime} ms`);
-        if (stats.vertices !== undefined) lines.push(`- 顶点数: ${stats.vertices.toLocaleString()}`);
-        if (stats.triangles !== undefined) lines.push(`- 三角形数: ${stats.triangles.toLocaleString()}`);
-        if (stats.shaderSwitches !== undefined) lines.push(`- 着色器切换(每帧): ${stats.shaderSwitches}`);
-        if (stats.textureBinds !== undefined) lines.push(`- 纹理绑定(每帧): ${stats.textureBinds}`);
+        if (stats.logicTime !== undefined) lines.push(`- 邏輯耗時: ${stats.logicTime} ms`);
+        if (stats.renderTime !== undefined) lines.push(`- 渲染耗時: ${stats.renderTime} ms`);
+        if (stats.gpuTime !== undefined) lines.push(`- GPU 耗時: ${stats.gpuTime} ms`);
+        if (stats.vertices !== undefined) lines.push(`- 頂點數: ${stats.vertices.toLocaleString()}`);
+        if (stats.triangles !== undefined) lines.push(`- 三角形數: ${stats.triangles.toLocaleString()}`);
+        if (stats.shaderSwitches !== undefined) lines.push(`- 著色器切換(每幀): ${stats.shaderSwitches}`);
+        if (stats.textureBinds !== undefined) lines.push(`- 紋理綁定(每幀): ${stats.textureBinds}`);
 
-        // 瓶颈判断
+        // 瓶頸判斷
         if (stats.logicTime !== undefined && stats.renderTime !== undefined) {
             const logicRatio = stats.logicTime / (stats.logicTime + stats.renderTime);
             if (logicRatio > 0.6) {
-                lines.push(`- 📌 瓶颈分析: 逻辑处理占比过高 (${(logicRatio * 100).toFixed(0)}%)，考虑优化游戏逻辑`);
+                lines.push(`- 📌 瓶頸分析: 邏輯處理佔比過高 (${(logicRatio * 100).toFixed(0)}%)，考慮最佳化遊戲邏輯`);
             } else if (logicRatio < 0.4) {
-                lines.push(`- 📌 瓶颈分析: 渲染占比过高 (${((1 - logicRatio) * 100).toFixed(0)}%)，考虑优化渲染`);
+                lines.push(`- 📌 瓶頸分析: 渲染佔比過高 (${((1 - logicRatio) * 100).toFixed(0)}%)，考慮最佳化渲染`);
             } else {
-                lines.push(`- 📌 瓶颈分析: 逻辑/渲染负载均衡`);
+                lines.push(`- 📌 瓶頸分析: 邏輯/渲染負載均衡`);
             }
         }
 
-        // 内存
-        lines.push(`\n### 内存`);
+        // 記憶體
+        lines.push(`\n### 記憶體`);
         if (stats.jsHeapUsed !== undefined) lines.push(`- JS Heap 已用: ${stats.jsHeapUsed} MB`);
-        if (stats.jsHeapTotal !== undefined) lines.push(`- JS Heap 总量: ${stats.jsHeapTotal} MB`);
-        if (stats.totalMemory !== undefined) lines.push(`- 资源内存: ${(stats.totalMemory / 1024 / 1024).toFixed(2)} MB`);
+        if (stats.jsHeapTotal !== undefined) lines.push(`- JS Heap 總量: ${stats.jsHeapTotal} MB`);
+        if (stats.totalMemory !== undefined) lines.push(`- 資源記憶體: ${(stats.totalMemory / 1024 / 1024).toFixed(2)} MB`);
     }
 
-    // 泄漏检测
+    // 洩漏偵測
     if (perfData.memoryLeakReport) {
         const leak = perfData.memoryLeakReport;
-        lines.push(`\n### 泄漏检测`);
+        lines.push(`\n### 洩漏偵測`);
         if (leak.leakDetected !== undefined) {
-            lines.push(`- 状态: ${leak.leakDetected ? '🚨 检测到潜在泄漏' : '✅ 内存趋势正常'}`);
+            lines.push(`- 狀態: ${leak.leakDetected ? '🚨 偵測到潛在洩漏' : '✅ 記憶體趨勢正常'}`);
         }
-        if (leak.trend !== undefined) lines.push(`- 趋势: ${leak.trend}`);
-        if (leak.slopeKBPerSample !== undefined) lines.push(`- 增长率: ${leak.slopeKBPerSample} KB/样本`);
-        if (leak.confidence !== undefined) lines.push(`- 拟合度: ${(leak.confidence * 100).toFixed(1)}%`);
+        if (leak.trend !== undefined) lines.push(`- 趨勢: ${leak.trend}`);
+        if (leak.slopeKBPerSample !== undefined) lines.push(`- 成長率: ${leak.slopeKBPerSample} KB/樣本`);
+        if (leak.confidence !== undefined) lines.push(`- 擬合度: ${(leak.confidence * 100).toFixed(1)}%`);
         if (leak.details) lines.push(`- ${leak.details}`);
     }
 
-    // 帧时间分析
+    // 幀時間分析
     if (perfData.frameTimeline && Array.isArray(perfData.frameTimeline.frameTimes)) {
         const frameTimes = perfData.frameTimeline.frameTimes;
         if (frameTimes.length > 0) {
@@ -429,29 +429,29 @@ function generatePerformanceSummary(perfData: any): string {
             const p99 = sorted[Math.floor(sorted.length * 0.99)];
             const jankCount = frameTimes.filter((v: number) => v > 33).length;
 
-            lines.push(`\n### 帧时间分析`);
-            lines.push(`- 样本数: ${frameTimes.length}`);
-            lines.push(`- 平均帧时间: ${avg.toFixed(2)} ms`);
-            lines.push(`- P95 帧时间: ${p95.toFixed(2)} ms`);
-            lines.push(`- P99 帧时间: ${p99.toFixed(2)} ms`);
-            lines.push(`- 卡顿帧 (>33ms): ${jankCount} (${(jankCount / frameTimes.length * 100).toFixed(1)}%)`);
+            lines.push(`\n### 幀時間分析`);
+            lines.push(`- 樣本數: ${frameTimes.length}`);
+            lines.push(`- 平均幀時間: ${avg.toFixed(2)} ms`);
+            lines.push(`- P95 幀時間: ${p95.toFixed(2)} ms`);
+            lines.push(`- P99 幀時間: ${p99.toFixed(2)} ms`);
+            lines.push(`- 卡頓幀 (>33ms): ${jankCount} (${(jankCount / frameTimes.length * 100).toFixed(1)}%)`);
         }
     }
 
-    // 优化建议
-    lines.push(`\n### 优化建议`);
+    // 最佳化建議
+    lines.push(`\n### 最佳化建議`);
     const suggestions = generateOptimizationSuggestions(perfData);
     if (suggestions.length > 0) {
         suggestions.forEach(s => lines.push(`- ${s}`));
     } else {
-        lines.push(`- 性能表现良好，无需优化`);
+        lines.push(`- 效能表現良好，無需最佳化`);
     }
 
     return lines.join('\n');
 }
 
 /**
- * 生成优化建议
+ * 生成最佳化建議
  */
 function generateOptimizationSuggestions(perfData: any): string[] {
     const suggestions: string[] = [];
@@ -461,54 +461,54 @@ function generateOptimizationSuggestions(perfData: any): string[] {
 
         // FPS 低
         if (stats.fps < 30) {
-            suggestions.push('🚨 **帧率过低**: 优先排查 DrawCall、节点数量、复杂计算');
+            suggestions.push('🚨 **幀率過低**: 優先排查 DrawCall、節點數量、複雜計算');
         }
 
-        // DrawCall 过高
+        // DrawCall 過高
         if (stats.drawCall > 100) {
-            suggestions.push(`⚠️ **DrawCall 过高 (${stats.drawCall})**: 考虑图集合并、减少节点、使用合批`);
+            suggestions.push(`⚠️ **DrawCall 過高 (${stats.drawCall})**: 考慮圖集合併、減少節點、使用合批`);
         }
 
-        // 逻辑耗时高
+        // 邏輯耗時高
         if (stats.logicTime > 10) {
-            suggestions.push(`⚠️ **逻辑耗时高 (${stats.logicTime}ms)**: 检查 update 循环、物理计算、复杂算法`);
+            suggestions.push(`⚠️ **邏輯耗時高 (${stats.logicTime}ms)**: 檢查 update 迴圈、物理計算、複雜演算法`);
         }
 
-        // 渲染耗时高
+        // 渲染耗時高
         if (stats.renderTime > 10) {
-            suggestions.push(`⚠️ **渲染耗时高 (${stats.renderTime}ms)**: 检查特效、粒子、阴影、后处理`);
+            suggestions.push(`⚠️ **渲染耗時高 (${stats.renderTime}ms)**: 檢查特效、粒子、陰影、後處理`);
         }
 
-        // Shader 切换频繁
+        // Shader 切換頻繁
         if (stats.shaderSwitches > 30) {
-            suggestions.push(`💡 **着色器切换频繁 (${stats.shaderSwitches} 次/帧)**: 尝试材质合并、排序渲染`);
+            suggestions.push(`💡 **著色器切換頻繁 (${stats.shaderSwitches} 次/幀)**: 嘗試材質合併、排序渲染`);
         }
 
-        // 顶点数过多
+        // 頂點數過多
         if (stats.vertices > 100000) {
-            suggestions.push(`💡 **顶点数过多 (${stats.vertices.toLocaleString()})**: 考虑 LOD、网格简化、遮挡剔除`);
+            suggestions.push(`💡 **頂點數過多 (${stats.vertices.toLocaleString()})**: 考慮 LOD、網格簡化、遮擋剔除`);
         }
 
         // JS Heap 使用率高
         if (stats.jsHeapUsed && stats.jsHeapTotal) {
             const usage = stats.jsHeapUsed / stats.jsHeapTotal;
             if (usage > 0.8) {
-                suggestions.push(`🚨 **JS Heap 使用率过高 (${(usage * 100).toFixed(0)}%)**: 检查内存泄漏、及时释放资源`);
+                suggestions.push(`🚨 **JS Heap 使用率過高 (${(usage * 100).toFixed(0)}%)**: 檢查記憶體洩漏、及時釋放資源`);
             }
         }
     }
 
-    // 泄漏检测
+    // 洩漏偵測
     if (perfData.memoryLeakReport && perfData.memoryLeakReport.leakDetected) {
-        suggestions.push('🚨 **内存泄漏风险**: 使用 heap snapshot 对比定位泄漏对象');
+        suggestions.push('🚨 **記憶體洩漏風險**: 使用 heap snapshot 對比定位洩漏物件');
     }
 
-    // 帧时间抖动大
+    // 幀時間抖動大
     if (perfData.frameTimeline && Array.isArray(perfData.frameTimeline.frameTimes)) {
         const frameTimes = perfData.frameTimeline.frameTimes;
         const jankCount = frameTimes.filter((v: number) => v > 33).length;
         if (jankCount > frameTimes.length * 0.1) {
-            suggestions.push(`⚠️ **卡顿频繁 (${jankCount} 帧)**: 检查 GC、异步加载、物理碰撞`);
+            suggestions.push(`⚠️ **卡頓頻繁 (${jankCount} 幀)**: 檢查 GC、非同步載入、物理碰撞`);
         }
     }
 

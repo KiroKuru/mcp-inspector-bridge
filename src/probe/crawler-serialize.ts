@@ -23,7 +23,7 @@ export function syncNodeTree() {
 
 export function serializeNode(node, currentPrefabDepth = 0) {
     if (!node) return null;
-    if (node.name === '__mcp_hover_overlay__' || node.name === '__mcp_select_overlay__' || node.name === 'McpInspectorRoot' || node.name === 'InspectorCamera') return null; // 排除内部创建的高亮渲染层
+    if (node.name === '__mcp_hover_overlay__' || node.name === '__mcp_select_overlay__' || node.name === 'McpInspectorRoot' || node.name === 'InspectorCamera') return null; // 排除內部建立的高亮渲染層
     
     let isActive = true;
     let isActiveInHierarchy = true;
@@ -31,7 +31,7 @@ export function serializeNode(node, currentPrefabDepth = 0) {
 
     const ccEng = safeGetCcEngine();
 
-    // 彻底规避 cc.Scene 会在 getter 内部直接用 cc.error 打印日志的问题
+    // 徹底規避 cc.Scene 會在 getter 內部直接用 cc.error 列印日誌的問題
     if (ccEng && node instanceof ccEng.Scene) {
         isActive = true;
         isActiveInHierarchy = true;

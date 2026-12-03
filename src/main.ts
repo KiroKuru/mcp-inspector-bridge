@@ -8,10 +8,10 @@ declare const Editor: any;
 let _isSceneActive = false;
 
 /**
- * 跨平台路径 Basename 提取工具（不依赖 Node.js path 模块）
- * 用于在编辑器不同环境（Main/Render）下安全获取工程目录名
- * @param p 待处理的完整路径字符串
- * @returns 路径的最后一个片段（项目文件夹名称）
+ * 跨平台路徑 Basename 提取工具（不依賴 Node.js path 模組）
+ * 用於在編輯器不同環境（Main/Render）下安全取得專案目錄名稱
+ * @param p 待處理的完整路徑字串
+ * @returns 路徑的最後一個片段（專案資料夾名稱）
  */
 function getBaseName(p: string): string {
   if (!p) return '';
@@ -39,11 +39,11 @@ function resolveSafeScriptPath(extDir: string, fileName: string): string | null 
 }
 
 /**
- * mcp-inspector-bridge: 主进程入口
+ * mcp-inspector-bridge: 主行程入口
  */
 module.exports = {
     load() {
-        // [Backend] 启动时假定场景还未完全就绪，等待 scene:ready
+        // [Backend] 啟動時假定場景還未完全就緒，等待 scene:ready
         _isSceneActive = false;
         try {
             const router = startMcpRouter((status: any) => {
@@ -63,7 +63,7 @@ module.exports = {
         }
 
 
-        // 立即进入激进的全天候日志监听器自动注入探测（用于彻底捕获极早期的报错）
+        // 立即進入積極的全天候日誌監聽器自動注入探測（用於徹底擷取極早期的報錯）
         _logHeartbeatTimer = setInterval(async () => {
             try {
                 const { initCdpLogListener, getCdpStatus } = require('./cdp-log-listener');
@@ -86,7 +86,7 @@ module.exports = {
         }
     },
 
-    // 注册跨进程 IPC 消息侦听器
+    // 註冊跨行程 IPC 訊息偵聽器
     messages: {
         'scene:ready'() {
             _isSceneActive = true;
@@ -101,12 +101,12 @@ module.exports = {
             Editor.Ipc.sendToPanel('mcp-inspector-bridge', 'scene-status-changed', { active: false });
         },
         'open'() {
-            // 收到菜单指令，打开主面板
+            // 收到選單指令，開啟主面板
             Editor.Panel.open('mcp-inspector-bridge');
         },
         'query-scene-active'(event: any) {
             if (event.reply) {
-                // 也可通过向 scene 面板发信检查双保险
+                // 也可透過向 scene 面板發信檢查雙保險
                 const active = _isSceneActive !== false;
                 event.reply(null, active);
             }
@@ -117,13 +117,13 @@ module.exports = {
             }
         },
         'query-node-tree'(event: any) {
-            // 目前已经通过 probe/crawler 脚本使用了 setInterval 自动轮询并通过
-            // __mcpInspector.updateTree 自动推送。
-            // 这里保留该接口为下阶段“按需主动拉取”做能力支持，当面板明确通知主进程强制刷新时，从此处处理。
-            // 由于当前插件直接使用 <webview> 或前端控制的 BrowserView，主进程暂只作转发标记即可。
-            // 后续如有明确需求，此处可直接获取对应 webContents ID 执行 JS.
+            // 目前已經透過 probe/crawler 腳本使用了 setInterval 自動輪詢並透過
+            // __mcpInspector.updateTree 自動推送。
+            // 這裡保留該介面為下階段「按需主動拉取」做能力支援，當面板明確通知主行程強制重新整理時，從此處處理。
+            // 由於目前插件直接使用 <webview> 或前端控制的 BrowserView，主行程暫只作轉發標記即可。
+            // 後續如有明確需求，此處可直接取得對應 webContents ID 執行 JS.
             if (event.reply) {
-                event.reply(null, { status: "polling_active", msg: "已经由注入的爬虫自动同步数据" });
+                event.reply(null, { status: "polling_active", msg: "已經由注入的爬蟲自動同步資料" });
             }
         },
         'query-resolution'(event: any) {
@@ -197,7 +197,7 @@ module.exports = {
                 }
             } catch(e) {}
             
-            // 策略 2: profile 取值备用
+            // 策略 2: profile 取值備用
             if (port === 7456) {
                 try {
                     const profile = Editor.Profile.load('profile://global/settings.json');
@@ -217,7 +217,7 @@ module.exports = {
                 const list = scanMcpClients();
                 if (event.reply) event.reply(null, list);
             } catch(e: any) {
-                if (event.reply) event.reply(new Error("scan 出错: " + e.message));
+                if (event.reply) event.reply(new Error("scan 出錯: " + e.message));
             }
         },
         'mcp-get-payload'(event: any) {
@@ -226,7 +226,7 @@ module.exports = {
                 const pl = getPayload();
                 if (event.reply) event.reply(null, pl);
             } catch(e: any) {
-                if (event.reply) event.reply(new Error("payload 出错: " + e.message));
+                if (event.reply) event.reply(new Error("payload 出錯: " + e.message));
             }
         },
         'mcp-inject-client'(event: any, clientId: number) {
@@ -235,10 +235,10 @@ module.exports = {
                 const log = injectMcpConfig(clientId === -1 ? undefined : clientId);
                 if (event.reply) event.reply(null, log);
             } catch (e: any) {
-                if (event.reply) event.reply(null, "配置写入报错: " + e.message);
+                if (event.reply) event.reply(null, "設定寫入報錯: " + e.message);
             }
         },
-        // --- 用户脚本系统: 文件 I/O handlers ---
+        // --- 使用者腳本系統: 檔案 I/O handlers ---
         'script-save-file'(event: any, args: { fileName: string; content: string }) {
             const fs = require('fs');
             const path = require('path');
@@ -273,7 +273,7 @@ module.exports = {
                 profile.set('scripts', scripts);
                 profile.save();
             } catch (e: any) {
-                Editor.warn(`[Script] profile 写入失败: ${e.message}`);
+                Editor.warn(`[Script] profile 寫入失敗: ${e.message}`);
             }
             if (event.reply) event.reply(null, { success: true });
         },
@@ -335,7 +335,7 @@ module.exports = {
             if (!fs.existsSync(extDir)) fs.mkdirSync(extDir, { recursive: true });
 
             dialog.showOpenDialog({
-                title: '导入用户脚本',
+                title: '匯入使用者腳本',
                 filters: [{ name: 'UserScript', extensions: ['js'] }],
                 properties: ['openFile'],
             }).then((result: any) => {
@@ -361,7 +361,7 @@ module.exports = {
             const srcPath = path.join(extDir, args.fileName);
 
             dialog.showSaveDialog({
-                title: '导出用户脚本',
+                title: '匯出使用者腳本',
                 defaultPath: args.fileName,
                 filters: [{ name: 'UserScript', extensions: ['js'] }],
             }).then((result: any) => {
@@ -370,7 +370,7 @@ module.exports = {
             }).catch(() => {});
         },
         'script-register-tool'(event: any, toolDef: any) {
-            // 动态 MCP 工具注册预留（面板→主进程）
+            // 動態 MCP 工具註冊預留（面板→主行程）
             if (event.reply) event.reply(null, { success: true });
         },
         'script-unregister-tool'(event: any, name: string) {
@@ -378,7 +378,7 @@ module.exports = {
         },
 
         'query-cdp-logs'(event: any, args: any) {
-            // 懒启动 CDP 监听器（首次查询时自动 attach）
+            // 懶啟動 CDP 監聽器（首次查詢時自動 attach）
             async function handle() {
                 try {
                     const { initCdpLogListener, getCdpLogs, getCdpStatus } = require('./cdp-log-listener');
@@ -387,13 +387,13 @@ module.exports = {
                     if (!status.attached) {
                         const ok = await initCdpLogListener();
                         if (!ok) {
-                            Editor.log('[CDP Log] 懒启动未找到预览页面 WebContents');
+                            Editor.log('[CDP Log] 懶啟動未找到預覽頁面 WebContents');
                         }
                     }
 
                     if (event.reply) {
                         const logs = await getCdpLogs(args?.tail || 50, args?.level || 'all');
-                        // ★ 返回诊断信息：CDP 连接状态 + 日志数据
+                        // ★ 回傳診斷資訊：CDP 連線狀態 + 日誌資料
                         event.reply(null, {
                             _debug: { ...getCdpStatus(), ts: Date.now() },
                             result: logs,
@@ -408,7 +408,7 @@ module.exports = {
             handle();
         },
 
-        // --- 截图功能 handlers ---
+        // --- 截圖功能 handlers ---
         'screenshot-capture'(event: any, args: { designResolution: { width: number, height: number } }) {
             try {
                 const { webContents, clipboard, nativeImage } = require('electron');
@@ -423,51 +423,51 @@ module.exports = {
                 });
 
                 if (!targetWc) {
-                    Editor.warn('[Screenshot] 未找到活跃的游戏预览 WebContents');
-                    if (event.reply) event.reply(null, { success: false, error: '未找到游戏预览画面' });
+                    Editor.warn('[Screenshot] 未找到活躍的遊戲預覽 WebContents');
+                    if (event.reply) event.reply(null, { success: false, error: '未找到遊戲預覽畫面' });
                     return;
                 }
 
                 const handleImage = (img: any) => {
                     if (!img || img.isEmpty()) {
-                        Editor.warn('[Screenshot] capturePage 返回空图像');
+                        Editor.warn('[Screenshot] capturePage 回傳空影像');
                         return;
                     }
 
-                    // 1. 写入剪贴板
+                    // 1. 寫入剪貼簿
                     clipboard.writeImage(img);
-                    Editor.log('[Screenshot] 已复制到剪贴板');
+                    Editor.log('[Screenshot] 已複製到剪貼簿');
 
-                    // 2. 弹出保存对话框
+                    // 2. 彈出儲存對話框
                     const now = new Date();
                     const pad = (n: number) => n.toString().padStart(2, '0');
                     const ts = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
                     const defaultName = `screenshot-${ts}.png`;
 
                     dialog.showSaveDialog({
-                        title: '保存游戏截图',
+                        title: '儲存遊戲截圖',
                         defaultPath: defaultName,
-                        filters: [{ name: 'PNG 图片', extensions: ['png'] }],
+                        filters: [{ name: 'PNG 圖片', extensions: ['png'] }],
                     }).then((result: any) => {
                         if (result.canceled || !result.filePath) return;
                         const pngBuffer = img.toPNG();
                         fs.writeFileSync(result.filePath, pngBuffer);
-                        Editor.log('[Screenshot] 已保存到:', result.filePath);
+                        Editor.log('[Screenshot] 已儲存到:', result.filePath);
                     }).catch((e: any) => {
-                        Editor.warn('[Screenshot] 保存对话框失败:', e.message);
+                        Editor.warn('[Screenshot] 儲存對話框失敗:', e.message);
                     });
                 };
 
                 const result = targetWc.capturePage();
                 if (result && typeof result.then === 'function') {
                     result.then(handleImage).catch((e: any) => {
-                        Editor.warn('[Screenshot] capturePage 失败:', e.message);
+                        Editor.warn('[Screenshot] capturePage 失敗:', e.message);
                     });
                 } else if (result) {
                     handleImage(result);
                 }
             } catch (e: any) {
-                Editor.warn('[Screenshot] handler 异常:', e.message);
+                Editor.warn('[Screenshot] handler 異常:', e.message);
                 if (event.reply) event.reply(null, { success: false, error: e.message });
             }
         },
@@ -480,10 +480,10 @@ module.exports = {
                 
                 const ext = (args && typeof args.ext === 'string') ? args.ext : 'webm';
                 const defaultName = `video-${ts}.${ext}`;
-                const filterName = ext === 'mp4' ? 'MP4 视频' : 'WebM 视频';
+                const filterName = ext === 'mp4' ? 'MP4 影片' : 'WebM 影片';
 
                 dialog.showSaveDialog({
-                    title: '保存游戏录屏',
+                    title: '儲存遊戲錄影',
                     defaultPath: defaultName,
                     filters: [{ name: filterName, extensions: [ext] }],
                 }).then((result: any) => {
@@ -499,7 +499,7 @@ module.exports = {
             const { dialog } = require('electron');
             const fs = require('fs');
             dialog.showSaveDialog({
-                title: '导出 PSD 布局文件',
+                title: '匯出 PSD 版面檔案',
                 defaultPath: args.defaultName,
                 filters: [{ name: 'Photoshop PSD', extensions: ['psd'] }],
             }).then((result: any) => {
@@ -515,9 +515,9 @@ module.exports = {
             });
         },
         /**
-         * 设置 Webview 代理配置
-         * @param event IPC 事件对象
-         * @param config 代理配置数据
+         * 設定 Webview 代理設定
+         * @param event IPC 事件物件
+         * @param config 代理設定資料
          */
         'set-webview-proxy'(event: any, config: WebviewProxyConfig) {
             applyWebviewProxy(config).then(() => {
@@ -527,8 +527,8 @@ module.exports = {
             });
         },
         /**
-         * 获取 Webview 代理配置
-         * @param event IPC 事件对象
+         * 取得 Webview 代理設定
+         * @param event IPC 事件物件
          */
         'get-webview-proxy'(event: any) {
             const config = getWebviewProxyConfig();

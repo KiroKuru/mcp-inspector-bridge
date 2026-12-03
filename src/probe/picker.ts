@@ -13,9 +13,9 @@ export function initPicker() {
             const self = this;
             if (self.isActive) return;
             self.isActive = true;
-            Logger.log("[Node Picker] 拾取模式已开启 🎯");
+            Logger.log("[Node Picker] 拾取模式已開啟 🎯");
 
-            // 部署 DOM 级阻击探针，免疫全部 Cocos 渲染管线错误
+            // 部署 DOM 級阻擊探針，免疫全部 Cocos 渲染管線錯誤
             if (!document.getElementById('__mcp_cursor_tracker')) {
                 const tracker = document.createElement('div');
                 tracker.id = '__mcp_cursor_tracker';
@@ -29,7 +29,7 @@ export function initPicker() {
                 tracker.style.border = '1px solid white';
                 tracker.style.transform = 'translate(-50%, -50%)';
                 tracker.style.boxShadow = '0 0 5px rgba(255,0,0,1)';
-                // 使用 shadowDOM 或者最外层 body 避免被游戏 canvas 截断
+                // 使用 shadowDOM 或者最外層 body 避免被遊戲 canvas 截斷
                 document.body.appendChild(tracker);
             }
 
@@ -39,13 +39,13 @@ export function initPicker() {
             self._onMouseMove = function (e) {
                 if (!self.isActive) return;
 
-                // 实时同步原生探针
+                // 即時同步原生探針
                 const tracker = document.getElementById('__mcp_cursor_tracker');
                 if (tracker) {
                     tracker.style.left = e.clientX + 'px';
                     tracker.style.top = e.clientY + 'px';
                 }
-                // 节流，50ms一次
+                // 節流，50ms一次
                 const now = Date.now();
                 if (now - self._lastMoveTime < 50) return;
                 self._lastMoveTime = now;
@@ -53,7 +53,7 @@ export function initPicker() {
                 const hitNode = self.hitTest(e.clientX, e.clientY);
                 const hitUuid = hitNode ? (hitNode.uuid || hitNode.id) : null;
 
-                // 不再打印高频的 Hover 日志
+                // 不再列印高頻的 Hover 日誌
                 if (hitUuid !== self._lastHoverUuid) {
                     self._lastHoverUuid = hitUuid;
                 }
@@ -67,30 +67,30 @@ export function initPicker() {
 
             self._onClick = function (e) {
                 if (!self.isActive) return;
-                // 强制阻止物理拦截被别的 Input Manager 抢占
+                // 強制阻止實體攔截被別的 Input Manager 搶佔
                 e.stopPropagation();
                 e.preventDefault();
                 if (typeof e.stopImmediatePropagation === 'function') {
                     e.stopImmediatePropagation();
                 }
 
-                // 仅在 click 或 mouseup 确认拾取
+                // 僅在 click 或 mouseup 確認拾取
                 if (e.type === 'mousedown') return;
 
-                const hitNode = self.hitTest(e.clientX, e.clientY); // 调试完毕，关闭 isDebug
+                const hitNode = self.hitTest(e.clientX, e.clientY); // 除錯完畢，關閉 isDebug
                 let hitUuid: string | null = null;
                 if (hitNode) {
                     hitUuid = hitNode.uuid || hitNode.id;
                 }
 
-                Logger.log(`[Picker Trigger] 鼠标点击完成，决议抛出的 hitUuid 值为: ${hitUuid || 'null'} (Node: ${hitNode ? hitNode.name : 'Unknown'})`);
+                Logger.log(`[Picker Trigger] 滑鼠點擊完成，決議拋出的 hitUuid 值為: ${hitUuid || 'null'} (Node: ${hitNode ? hitNode.name : 'Unknown'})`);
 
-                // 同步持久化高亮框焦点
+                // 同步持久化高亮框焦點
                 if (window.__mcpCrawler && window.__mcpCrawler.setSelectionTarget) {
                     window.__mcpCrawler.setSelectionTarget(hitUuid);
                 }
 
-                // 强制发送无差别 IPC 闭环，确保面板按钮能正确复位
+                // 強制發送無差別 IPC 閉環，確保面板按鈕能正確復位
                 if (window.__mcpInspector && window.__mcpInspector.sendNodeSelected) {
                     Logger.log(`[Selection-Debug] Trigger: Probe-Picker-sendNodeSelected | HitUuid: ${hitUuid || 'null'} | Broadcasting to IPC channel...`);
                     window.__mcpInspector.sendNodeSelected(hitUuid || '');
@@ -108,7 +108,7 @@ export function initPicker() {
                 }
             };
 
-            // 使用 document.documentElement 绑定在最顶层捕获，防止被任意阻止
+            // 使用 document.documentElement 綁定在最頂層擷取，防止被任意阻止
             document.documentElement.addEventListener('mousemove', self._onMouseMove, true);
             document.documentElement.addEventListener('mousedown', self._onClick, true);
             document.documentElement.addEventListener('mouseup', self._onClick, true);
@@ -120,7 +120,7 @@ export function initPicker() {
             const self = this;
             if (!self.isActive) return;
             self.isActive = false;
-            Logger.log("[Node Picker] 拾取模式已关闭 🛑");
+            Logger.log("[Node Picker] 拾取模式已關閉 🛑");
 
             const tracker = document.getElementById('__mcp_cursor_tracker');
             if (tracker && tracker.parentNode) {
@@ -146,7 +146,7 @@ export function initPicker() {
             const scene = eng.director.getScene();
             if (!scene) return null;
 
-            // DOM坐标换算到逻辑屏幕坐标 screenPt
+            // DOM座標換算到邏輯螢幕座標 screenPt
             const canvas = document.getElementById('GameCanvas');
             const rect = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight };
 
@@ -154,7 +154,7 @@ export function initPicker() {
             const visibleOrigin = eng.view.getVisibleOrigin ? eng.view.getVisibleOrigin() : { x: 0, y: 0 };
             const visibleSize = eng.view.getVisibleSize ? eng.view.getVisibleSize() : { width: frameSize.width, height: frameSize.height };
 
-            // DOM 坐标换算到逻辑屏幕坐标，使用引擎标准 API 补偿 viewport 偏移
+            // DOM 座標換算到邏輯螢幕座標，使用引擎標準 API 補償 viewport 偏移
             const x = visibleOrigin.x + (clientX - rect.left) * (visibleSize.width / rect.width);
             const y = visibleOrigin.y + (rect.bottom - clientY) * (visibleSize.height / rect.height);
             const screenPt = eng.v2(x, y);
@@ -164,18 +164,18 @@ export function initPicker() {
                 cameras = eng.Camera.cameras;
             }
 
-            // 过滤并排序相机 (排除高亮专用摄像机)
+            // 過濾並排序相機 (排除高亮專用攝影機)
             const validCameras = [];
             for (let i = 0; i < cameras.length; i++) {
                 if (cameras[i].node && cameras[i].node.name === 'InspectorCamera') continue;
                 validCameras.push(cameras[i]);
             }
             
-            // 按照 depth 降序排序，确保最顶层的相机最先发射射线
+            // 按照 depth 降序排序，確保最頂層的相機最先發射射線
             const sortedCameras = validCameras.sort(function (a, b) { return b.depth - a.depth; });
             if (sortedCameras.length === 0) return null;
 
-            // 递归拦截探测
+            // 遞迴攔截探測
             function walkSceneForCamera(node, camera, worldPos, depth = 0, parentValidated = false) {
                 if (eng.Scene && node instanceof eng.Scene) {
                     const children = node.children;
@@ -194,17 +194,17 @@ export function initPicker() {
 
                 if (node.name === '__mcp_hover_overlay__' || node.name === '__mcp_select_overlay__') return null;
 
-                // 逆后序遍历子代（视觉上的从上往下探索）
+                // 逆後序遍歷子代（視覺上的從上往下探索）
                 const children = node.children;
 
-                // 核心：基于基因继承预判子辈的 parentValidated 归属权限
+                // 核心：基於基因繼承預判子輩的 parentValidated 歸屬權限
                 let isNodeValidated = (camera.cullingMask & (1 << node.groupIndex)) !== 0;
                 let passCheck = false;
 
                 if (isNodeValidated) {
-                    passCheck = true; // 1. 摄像机直接命中合法组
+                    passCheck = true; // 1. 攝影機直接命中合法組
                 } else if (node.groupIndex === 0 && parentValidated) {
-                    passCheck = true; // 2. 属于 default 默认组且父辈曾合法，获得连带特权
+                    passCheck = true; // 2. 屬於 default 預設組且父輩曾合法，獲得連帶特權
                 }
 
                 if (children && children.length > 0) {
@@ -214,15 +214,15 @@ export function initPicker() {
                     }
                 }
 
-                // 子树没被选中，接下来看自己
+                // 子樹沒被選中，接下來看自己
                 try {
-                    // 必须满足校验才能选自己！
+                    // 必須滿足校驗才能選自己！
                     if (!passCheck) {
                         return null; 
                     }
                 } catch (e) { return null; }
 
-                // 实体校验逻辑
+                // 實體校驗邏輯
                 if (node.width > 0 && node.height > 0) {
                     let hasRenderComp = false;
 
@@ -238,7 +238,7 @@ export function initPicker() {
                                 compName = comp.name;
                             }
                             
-                            // 排除隐形遮罩组件与对象组空壳
+                            // 排除隱形遮罩元件與物件組空殼
                             if (compName.indexOf('Mask') > -1 || compName.indexOf('TiledObjectGroup') > -1) continue;
 
                             const isRender = (eng.RenderComponent && comp instanceof eng.RenderComponent) ||
@@ -287,21 +287,21 @@ export function initPicker() {
                 return null;
             }
 
-            // 摄像机降序发牌 (Camera Loop) -> Camera-First Raycast
+            // 攝影機降序發牌 (Camera Loop) -> Camera-First Raycast
             for (let c = 0; c < sortedCameras.length; c++) {
                 const camera = sortedCameras[c];
                 if (camera.enabled === false) continue;
 
                 if (typeof camera.getScreenToWorldPoint !== 'function') continue;
 
-                // 直接生成最受相机透视、位移、DPR、Viewport影响的最还原的专属射线点
+                // 直接生成最受相機透視、位移、DPR、Viewport影響的最還原的專屬射線點
                 const worldPos = camera.getScreenToWorldPoint(screenPt);
                 if (!worldPos) continue;
 
-                // 向该相机的业务范围发射专署探寻，寻找其管辖下可发生阻拦的最近节点
+                // 向該相機的業務範圍發射專屬探尋，尋找其管轄下可發生阻攔的最近節點
                 let hitNode = walkSceneForCamera(scene, camera, worldPos, 0, false);
                 if (hitNode) {
-                    Logger.log(`[Picker Result] 摄像机层级拦截响应！选中目标 = ${hitNode.name}，所属摄像机 = ${camera.node ? camera.node.name : 'Unknown'}`);
+                    Logger.log(`[Picker Result] 攝影機層級攔截回應！選取目標 = ${hitNode.name}，所屬攝影機 = ${camera.node ? camera.node.name : 'Unknown'}`);
                     return hitNode;
                 }
             }

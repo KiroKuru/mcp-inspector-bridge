@@ -81,7 +81,7 @@ export const globalState = reactive({
     mcpScanning: false as boolean,
     mcpInjectLog: '' as string,
     mcpLogs: [] as Array<{time: string, type: 'req'|'res'|'err', content: string}>,
-    // 用户脚本系统
+    // 使用者腳本系統
     scriptList: [] as Array<{
         name: string;
         version: string;
@@ -97,13 +97,13 @@ export const globalState = reactive({
     scriptEditorVisible: false as boolean,
     scriptEditorContent: '' as string,
     scriptEditorFileName: '' as string,
-    /** 运行模式：'preview' (预览模式) | 'build' (Build 模式) | 'custom' (自定义页面) */
+    /** 執行模式：'preview' (預覽模式) | 'build' (Build 模式) | 'custom' (自訂頁面) */
     runMode: 'preview' as 'preview' | 'build' | 'custom',
-    /** 自定义 URL 页面地址 */
+    /** 自訂 URL 頁面位址 */
     customUrl: '' as string,
-    /** 是否正在进行模式切换（用于防抖与重置保护） */
+    /** 是否正在進行模式切換（用於防抖與重置保護） */
     isSwitchingMode: false as boolean,
-    /** Build 模式下是否成功检测到 Web 构建包产物 */
+    /** Build 模式下是否成功偵測到 Web 建置套件產物 */
     isBuildPackageFound: true as boolean,
 });
 

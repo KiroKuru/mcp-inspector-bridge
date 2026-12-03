@@ -34,7 +34,7 @@ export const Logger = {
     },
 
     error(...args: any[]) {
-        // 错误日志强制输出，不被 debug 开关屏蔽
+        // 錯誤日誌強制輸出，不被 debug 開關屏蔽
         console.error(...args);
     }
 };
