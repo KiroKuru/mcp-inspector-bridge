@@ -268,7 +268,9 @@ window.addEventListener('DOMContentLoaded', () => {
                 const blob = new Blob(recordedChunks, { type: options.mimeType });
                 const reader = new FileReader();
                 reader.onload = () => {
-                    ipcRenderer.sendToHost('record-complete', reader.result);
+                    // Electron 5 sendToHost 採 JSON 序列化，ArrayBuffer 會變成 {}，改轉 base64 字串傳遞
+                    const base64 = Buffer.from(reader.result as ArrayBuffer).toString('base64');
+                    ipcRenderer.sendToHost('record-complete', base64);
                 };
                 reader.readAsArrayBuffer(blob);
             };

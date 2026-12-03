@@ -39,6 +39,25 @@ function resolveSafeScriptPath(extDir: string, fileName: string): string | null 
 }
 
 /**
+ * 相容 Electron 5（同步回傳 string | undefined）與 Electron 6+（回傳 Promise<{ canceled, filePath }>）
+ */
+function showSaveDialogCompat(dialog: any, options: any): Promise<{ canceled: boolean; filePath?: string }> {
+    const res = dialog.showSaveDialog(options);
+    if (res && typeof res.then === 'function') return res;
+    return Promise.resolve({ canceled: !res, filePath: res || undefined });
+}
+
+/**
+ * 相容 Electron 5（同步回傳 string[] | undefined）與 Electron 6+（回傳 Promise<{ canceled, filePaths }>）
+ */
+function showOpenDialogCompat(dialog: any, options: any): Promise<{ canceled: boolean; filePaths: string[] }> {
+    const res = dialog.showOpenDialog(options);
+    if (res && typeof res.then === 'function') return res;
+    const filePaths = Array.isArray(res) ? res : [];
+    return Promise.resolve({ canceled: filePaths.length === 0, filePaths });
+}
+
+/**
  * mcp-inspector-bridge: 主行程入口
  */
 module.exports = {
@@ -334,7 +353,7 @@ module.exports = {
             const extDir = path.join(Editor.Project.path || __dirname, 'extensions');
             if (!fs.existsSync(extDir)) fs.mkdirSync(extDir, { recursive: true });
 
-            dialog.showOpenDialog({
+            showOpenDialogCompat(dialog, {
                 title: '匯入使用者腳本',
                 filters: [{ name: 'UserScript', extensions: ['js'] }],
                 properties: ['openFile'],
@@ -358,9 +377,10 @@ module.exports = {
             const path = require('path');
             const fs = require('fs');
             const extDir = path.join(Editor.Project.path || __dirname, 'extensions');
-            const srcPath = path.join(extDir, args.fileName);
+            const srcPath = resolveSafeScriptPath(extDir, args?.fileName);
+            if (!srcPath) return;
 
-            dialog.showSaveDialog({
+            showSaveDialogCompat(dialog, {
                 title: '匯出使用者腳本',
                 defaultPath: args.fileName,
                 filters: [{ name: 'UserScript', extensions: ['js'] }],
@@ -444,7 +464,7 @@ module.exports = {
                     const ts = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
                     const defaultName = `screenshot-${ts}.png`;
 
-                    dialog.showSaveDialog({
+                    showSaveDialogCompat(dialog, {
                         title: '儲存遊戲截圖',
                         defaultPath: defaultName,
                         filters: [{ name: 'PNG 圖片', extensions: ['png'] }],
@@ -482,7 +502,7 @@ module.exports = {
                 const defaultName = `video-${ts}.${ext}`;
                 const filterName = ext === 'mp4' ? 'MP4 影片' : 'WebM 影片';
 
-                dialog.showSaveDialog({
+                showSaveDialogCompat(dialog, {
                     title: '儲存遊戲錄影',
                     defaultPath: defaultName,
                     filters: [{ name: filterName, extensions: [ext] }],
@@ -498,7 +518,7 @@ module.exports = {
         'psd-save-file'(event: any, args: { defaultName: string; bufferArray: number[] }) {
             const { dialog } = require('electron');
             const fs = require('fs');
-            dialog.showSaveDialog({
+            showSaveDialogCompat(dialog, {
                 title: '匯出 PSD 版面檔案',
                 defaultPath: args.defaultName,
                 filters: [{ name: 'Photoshop PSD', extensions: ['psd'] }],

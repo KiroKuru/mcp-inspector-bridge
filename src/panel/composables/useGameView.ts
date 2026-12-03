@@ -339,11 +339,20 @@ export function useGameView(
         return 'ffmpeg';
     };
 
-    const handleSaveVideo = (arrayBuffer: ArrayBuffer) => {
+    const handleSaveVideo = (payload: ArrayBuffer | Uint8Array | string) => {
         if (typeof Editor === 'undefined') return;
         
         const duration = Date.now() - recordStartTime;
-        const blob = new Blob([arrayBuffer], { type: 'video/webm' });
+        let binaryData: ArrayBuffer | Uint8Array;
+        if (typeof payload === 'string') {
+            binaryData = Uint8Array.from(Buffer.from(payload, 'base64'));
+        } else if (payload instanceof ArrayBuffer || ArrayBuffer.isView(payload)) {
+            binaryData = payload as ArrayBuffer | Uint8Array;
+        } else {
+            Editor.warn('[Record] 收到無效的錄影資料格式:', typeof payload);
+            return;
+        }
+        const blob = new Blob([binaryData as BlobPart], { type: 'video/webm' });
         
         fixWebmDuration(blob, duration).then((fixedBlob) => {
             const reader = new FileReader();
