@@ -1465,22 +1465,22 @@
                 </script-manager>
 
                 <!-- 腳本編輯器對話框 -->
-                <div v-if="globalState.scriptEditorVisible" style="position: fixed; inset: 0; z-index: 10000; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.8);">
-                    <div style="width: 80%; height: 80%; background: #1e1e1e; border: 2px solid #555; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #333; border-bottom: 1px solid #555;">
-                            <div style="color: #e0e0e0; font-weight: bold;">編輯腳本</div>
-                            <div style="display: flex; gap: 10px;">
+                <div v-if="globalState.scriptEditorVisible" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; z-index: 10000; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.8);">
+                    <div style="width: 85%; height: 85%; min-width: 320px; max-width: 95%; max-height: 92%; box-sizing: border-box; background: #1e1e1e; border: 2px solid #555; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; padding: 10px 15px; background: #333; border-bottom: 1px solid #555;">
+                            <div style="color: #e0e0e0; font-weight: bold; white-space: nowrap; flex-shrink: 0;">編輯腳本</div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 0;">
                                 <input v-model="globalState.scriptEditorFileName" placeholder="輸入名稱（自動追加 .user.js）"
-                                    style="background: #111; color: #eee; border: 1px solid #555; padding: 4px 8px; border-radius: 3px; width: 200px;">
-                                <button class="icon-btn" style="width: auto; padding: 4px 15px; color: #4caf50;" @click="saveScriptEditor">儲存</button>
-                                <button class="icon-btn" style="width: auto; padding: 4px 15px;" @click="globalState.scriptEditorVisible = false">取消</button>
+                                    style="background: #111; color: #eee; border: 1px solid #555; padding: 4px 8px; border-radius: 3px; width: 200px; min-width: 100px; flex: 0 1 220px; box-sizing: border-box;">
+                                <button class="icon-btn" style="width: auto; padding: 4px 12px; color: #4caf50; flex-shrink: 0;" @click="saveScriptEditor">儲存</button>
+                                <button class="icon-btn" style="width: auto; padding: 4px 12px; flex-shrink: 0;" @click="globalState.scriptEditorVisible = false">取消</button>
                             </div>
                         </div>
-                        <div style="flex: 1; position: relative; overflow: hidden;">
+                        <div style="flex: 1; min-height: 0; position: relative; overflow: hidden;">
                             <pre v-html="highlightedScriptContent"
-                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; border: none; padding: 15px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; line-height: 22px; letter-spacing: normal; word-spacing: normal; white-space: pre; overflow: auto; background: #1e1e1e; color: #d4d4d4; pointer-events: none; z-index: 1; tab-size: 4; -moz-tab-size: 4; -webkit-font-smoothing: antialiased; font-variant-ligatures: none;"></pre>
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; border: none; padding: 15px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; line-height: 22px; letter-spacing: normal; word-spacing: normal; white-space: pre; overflow: auto; background: #1e1e1e; color: #d4d4d4; pointer-events: none; z-index: 1; tab-size: 4; -moz-tab-size: 4; -webkit-font-smoothing: antialiased; font-variant-ligatures: none;"></pre>
                             <textarea v-model="globalState.scriptEditorContent" @scroll="(e) => { const pre = e.target.previousElementSibling; if (pre) { pre.scrollTop = e.target.scrollTop; pre.scrollLeft = e.target.scrollLeft; } }"
-                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; border: none; padding: 15px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; line-height: 22px; letter-spacing: normal; word-spacing: normal; white-space: pre; overflow: auto; background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; tab-size: 4; -moz-tab-size: 4; z-index: 2; -webkit-text-fill-color: transparent; -webkit-font-smoothing: antialiased; font-variant-ligatures: none; text-rendering: auto;"></textarea>
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; border: none; padding: 15px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; line-height: 22px; letter-spacing: normal; word-spacing: normal; white-space: pre; overflow: auto; background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; tab-size: 4; -moz-tab-size: 4; z-index: 2; -webkit-text-fill-color: transparent; -webkit-font-smoothing: antialiased; font-variant-ligatures: none; text-rendering: auto;"></textarea>
                         </div>
                     </div>
                 </div>
