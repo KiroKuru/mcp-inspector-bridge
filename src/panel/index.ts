@@ -303,6 +303,14 @@ mcp.log('腳本已載入');
                     }
                 };
 
+                const handleScriptDisable = (fileName: string) => {
+                    scriptSystem.disableScript(fileName);
+                    if (typeof Editor !== 'undefined') {
+                        Editor.Ipc.sendToMain('mcp-inspector-bridge:script-set-enabled',
+                            { fileName, enabled: false });
+                    }
+                };
+
                 const handleScriptEdit = (fileName: string) => {
                     if (typeof Editor !== 'undefined') {
                         Editor.Ipc.sendToMain('mcp-inspector-bridge:script-read-file',
@@ -1016,6 +1024,7 @@ mcp.log('腳本已載入');
                     handleScriptExport,
                     handleScriptDelete,
                     handleScriptEnable,
+                    handleScriptDisable,
                     handleScriptEdit,
                     highlightedScriptContent,
                     registeredScriptTools,
@@ -1345,6 +1354,9 @@ mcp.log('腳本已載入');
                     (err: any, data: any) => {
                         if (data && data.content && _scriptSystem) {
                             const result = _scriptSystem.enableScript(fn, data.content);
+                            if (result.success) {
+                                Editor.Ipc.sendToMain('mcp-inspector-bridge:script-set-enabled', { fileName: fn, enabled: true });
+                            }
                             if (event.reply) event.reply(null, {
                                 success: result.success,
                                 message: result.success ? '腳本已啟用' : ('啟用失敗: ' + result.error),
@@ -1358,6 +1370,9 @@ mcp.log('腳本已載入');
         'mcp-script-disable'(this: any, event: any, args: { name: string }) {
             const fn = args.name.endsWith('.user.js') ? args.name : args.name + '.user.js';
             if (_scriptSystem) _scriptSystem.disableScript(fn);
+            if (typeof Editor !== 'undefined') {
+                Editor.Ipc.sendToMain('mcp-inspector-bridge:script-set-enabled', { fileName: fn, enabled: false });
+            }
             if (event.reply) event.reply(null, { success: true, message: '腳本已停用' });
         },
         'mcp-script-list'(this: any, event: any) {

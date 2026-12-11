@@ -1458,7 +1458,7 @@
                     @new-script="openScriptEditor()"
                     @import-script="handleScriptImport"
                     @enable-script="handleScriptEnable"
-                    @disable-script="(fileName) => { scriptSystem.disableScript(fileName); if (typeof Editor !== 'undefined') Editor.Ipc.sendToMain('mcp-inspector-bridge:script-set-enabled', {fileName, enabled: false}); }"
+                    @disable-script="handleScriptDisable"
                     @edit-script="handleScriptEdit"
                     @export-script="handleScriptExport"
                     @delete-script="handleScriptDelete">
